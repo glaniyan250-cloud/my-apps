@@ -380,14 +380,17 @@
         });
         return arch;
       }
+      var REAL_APEX_IDS = ["APEX-308175-77", "APEX-308175-78", "APEX-308175-79", "APEX-308175-80", "APEX-308175-81"];
       function seedAccounts() {
         var list = [];
-        for (var i = 1; i <= 5; i++) {
-          var a = acct("APEX-50K-NEW-" + i + " — number pending", "apex", "eval", 50000, 50000, { daysTraded: 0 });
-          a.purchaseNote = "Purchase in progress — Dec 1, 2026 · Legacy 50K Tradovate";
-          a.pendingNumber = true;
+        REAL_APEX_IDS.forEach(function (id) {
+          var a = acct(id, "apex", "eval", 50000, 50000, { daysTraded: 0 });
+          a.purchaseNote = "Purchased Dec 1, 2026 · Active · Legacy 50K Tradovate";
+          a.purchaseDate = "2026-12-01";
+          a.renewalDate = "2027-01-01";
+          a.pendingNumber = false;
           list.push(a);
-        }
+        });
         return list;
       }
 
@@ -417,6 +420,29 @@
                 if (a.winBase === undefined) a.winBase = 0;
                 if (a.daysTraded === undefined) a.daysTraded = 0;
               });
+              /* Migrate placeholder rebuild evals to the real purchased accounts — Dec 1, 2026 */
+              (function migrateRealAccounts() {
+                var realIds = ["APEX-308175-77", "APEX-308175-78", "APEX-308175-79", "APEX-308175-80", "APEX-308175-81"];
+                var used = {};
+                parsed.accounts.forEach(function (a) { if (realIds.indexOf(a.id) !== -1) used[a.id] = true; });
+                var nextIdx = 0;
+                parsed.accounts.forEach(function (a) {
+                  var isPlaceholder = a.id && (a.id.indexOf("APEX-50K-NEW-") === 0 || a.id.indexOf("number pending") !== -1 || a.pendingNumber);
+                  if (isPlaceholder) {
+                    while (nextIdx < realIds.length && used[realIds[nextIdx]]) nextIdx++;
+                    if (nextIdx < realIds.length) { a.id = realIds[nextIdx]; used[a.id] = true; nextIdx++; }
+                    a.pendingNumber = false;
+                    a.purchaseNote = "Purchased Dec 1, 2026 · Active · Legacy 50K Tradovate";
+                    a.purchaseDate = "2026-12-01";
+                    a.renewalDate = "2027-01-01";
+                  } else if (realIds.indexOf(a.id) !== -1) {
+                    a.pendingNumber = false;
+                    if (!a.purchaseDate) a.purchaseDate = "2026-12-01";
+                    if (!a.renewalDate) a.renewalDate = "2027-01-01";
+                    if (!a.purchaseNote || a.purchaseNote.indexOf("in progress") !== -1) a.purchaseNote = "Purchased Dec 1, 2026 · Active · Legacy 50K Tradovate";
+                  }
+                });
+              })();
               return parsed;
             }
           }
@@ -446,6 +472,15 @@
       function todayStr() {
         var d = new Date();
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function formatDisplayDate(iso) {
+        if (!iso) return "";
+        var parts = String(iso).split("-");
+        if (parts.length !== 3) return iso;
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var m = parseInt(parts[1], 10), d = parseInt(parts[2], 10), y = parts[0];
+        if (!months[m - 1] || isNaN(d)) return iso;
+        return months[m - 1] + " " + d + ", " + y;
       }
       function toast(msg) {
         var t = $("toast"); t.textContent = msg; t.classList.add("show");
@@ -820,7 +855,7 @@
             html += "</div>";
           }
 
-          html += '<h3 class="sub-head">Evaluation pipeline — tap “Edit number” when the real account numbers arrive</h3>';
+          html += '<h3 class="sub-head">Evaluation pipeline — purchased Dec 1, 2026 · Active · renews Jan 1, 2027</h3>';
           if (!fEvals.length) html += '<div class="empty">No evaluation accounts for this firm.</div>';
           else {
             html += '<div class="eval-list">';
@@ -891,11 +926,13 @@
         var R = rules(a);
         var epct = s.passed ? 100 : Math.floor(s.progress);
         if (!s.passed && epct >= 100) epct = 99;
-        var statusLine = a.pendingNumber ? "Evaluation · Purchase in progress Dec 1, 2026 — number pending" : "Evaluation";
+        var statusLine = a.pendingNumber ? "Evaluation · Purchase in progress Dec 1, 2026 — number pending" : "Evaluation · Active";
         if (a.purchaseNote) statusLine = a.purchaseNote;
+        var renewalLabel = a.renewalDate ? formatDisplayDate(a.renewalDate) : "Jan 1, 2027";
         var targetLabel = s.balOk && !s.daysOk ? "Balance target hit — needs " + (s.minDays - (a.daysTraded||0)) + " more day(s)" : (s.needed <= 0 ? "Passed" : money(s.needed));
-        return '<div class="eval-row"><span class="id">' + esc(a.id) + '<span style="display:block;font-weight:400;font-size:.82rem;color:var(--ink-soft);">'+esc(statusLine)+'</span></span>' +
+        return '<div class="eval-row"><span class="id">' + esc(a.id) + '<span style="display:block;font-weight:400;font-size:.82rem;color:var(--ink-soft);">'+esc(statusLine)+'</span><span style="display:inline-block;margin-top:5px;background:var(--green-bg);color:var(--green);border:1px solid var(--green);border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">Active</span></span>' +
           '<span class="fig">Balance <b>' + money(a.balance) + "</b></span>" +
+          '<span class="fig">Renews <b>' + esc(renewalLabel) + '</b><span style="display:block;font-size:.78rem;">Monthly billing deadline</span></span>' +
           '<span class="fig">To target (+'+money(R.evalTarget - R.startBalance,0)+') <b class="' + (s.balOk ? "good" : "") + '">' + targetLabel + "</b></span>" +
           '<span class="fig">Cushion above floor ' + money(s.floor) + ' ($'+(R.evalDrawdown)+' intraday trail): <b class="' + (s.cushion < 500 ? "warn" : "") + '">' + money(s.cushion) + "</b></span>" +
           '<span class="fig">Days traded <b>' + (a.daysTraded || 0) + " / " + s.minDays + " min</b></span>" +
@@ -1076,7 +1113,8 @@
           extra = '<div class="field"><label>Winning days already banked this cycle (starting count)</label><input id="mWin" type="number" step="1" value="' + (a.winBase || 0) + '" /><div class="sub-hint">Dashboard showed 3 of 5 at setup. Logged winning days add on top of this.</div></div>';
         }
         if (a.stage === "eval") {
-          extra = '<div class="field"><label>Days traded so far</label><input id="mDays" type="number" step="1" value="' + (a.daysTraded || 0) + '" /></div>';
+          extra = '<div class="form-grid"><div class="field"><label>Days traded so far</label><input id="mDays" type="number" step="1" value="' + (a.daysTraded || 0) + '" /></div>' +
+            '<div class="field"><label>Renewal date</label><input id="mRenewal" type="date" value="' + esc(a.renewalDate || "2027-01-01") + '" /><div class="sub-hint">Monthly billing deadline — Jan 1, 2027 for this batch.</div></div></div>';
         }
         openModal("<h3>" + (a.stage === "eval" ? "Update evaluation" : "Edit balance") + " — " + esc(a.id) + "</h3>" +
           "<p class='hint'>Set the balance to match the firm dashboard. Peak drives the trailing drawdown floor.</p>" +
@@ -1091,16 +1129,17 @@
           if (!isNaN(peak)) a.peak = peak; else if (bal > a.peak) a.peak = bal;
           var w = $("mWin"); if (w) { var wv = parseInt(w.value, 10); if (!isNaN(wv)) a.winBase = wv; }
           var d = $("mDays"); if (d) { var dv = parseInt(d.value, 10); if (!isNaN(dv)) a.daysTraded = dv; }
+          var rn = $("mRenewal"); if (rn && rn.value) a.renewalDate = rn.value;
           save(); render(); closeModal(); toast("Updated " + a.id);
         };
       }
 
       function editIdDialog(a) {
-        openModal("<h3>Edit account number</h3><p class='hint'>Replace the placeholder with the real Apex account number when it arrives. The number is how the tracker identifies the account — history, days and payouts stay attached.</p>" +
+        openModal("<h3>Edit account number</h3><p class='hint'>The account number is how the tracker identifies the account — history, days and payouts stay attached if you correct it.</p>" +
           '<div class="report" id="mReport"></div>' +
           '<div class="field"><label>Current number</label><input type="text" value="' + esc(a.id) + '" disabled /></div>' +
           '<div class="field"><label>New account number</label><input id="mNewId" class="id-edit-input" type="text" autocomplete="off" value="' + esc(a.id) + '" /></div>' +
-          '<div class="field"><label>Purchase note (optional)</label><input id="mNote" type="text" value="' + esc(a.purchaseNote || "") + '" placeholder="e.g. Purchase in progress — Dec 1, 2026" /></div>' +
+          '<div class="field"><label>Purchase note (optional)</label><input id="mNote" type="text" value="' + esc(a.purchaseNote || "") + '" placeholder="e.g. Purchased Dec 1, 2026 · Active · Legacy 50K Tradovate" /></div>' +
           actions());
         $("modalSave").onclick = function () {
           var nid = $("mNewId").value.trim(), rep = $("mReport");
