@@ -302,7 +302,7 @@
           safetyNetBalance: 52600, safetyNetThroughPayout: 3, safetyNetDip: 500,
           floorAfterSafety: 50100, minPayout: 500, maxPayoutEarly: 2000, maxPayoutThroughPayout: 5,
           splitFullThreshold: 25000, splitFullPct: 100, splitAfterPct: 90,
-          evalTarget: 53000, evalDrawdown: 2500, evalFloorLock: 50100, evalMinDays: 7
+          evalTarget: 53000, evalDrawdown: 2500, evalFloorLock: 50100, evalMinDays: 0
         },
         lucid: {
           startBalance: 50000, profitGoal: 500, consistencyPct: 40,
@@ -338,7 +338,7 @@
         maxDrawdown: "Max drawdown, EOD trailing ($)", lockBalance: "Drawdown locks when balance reaches ($)",
         lockFloor: "Locked drawdown floor ($)",
         evalTarget: "Evaluation target balance ($)", evalDrawdown: "Evaluation trailing drawdown ($)",
-        evalFloorLock: "Evaluation floor lock ($)", evalMinDays: "Evaluation min trading days to pass"
+        evalFloorLock: "Evaluation floor lock ($)", evalMinDays: "Evaluation min trading days to pass (0 = 1-day pass promotion, profit target only)"
       };
 
       function acct(id, firm, stage, balance, peak, extra) {
@@ -365,7 +365,7 @@
       function defaultState() {
         var rules = {};
         FIRMS.forEach(function (f) { rules[f.key] = Object.assign({}, DEFAULT_RULES[f.key]); });
-        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), bankedSeed: BANKED_SEED, goal: GOAL };
+        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), bankedSeed: BANKED_SEED, goal: GOAL, oneDayPassMigrated: true };
       }
 
       function loadState() {
@@ -377,6 +377,13 @@
               FIRMS.forEach(function (f) {
                 parsed.rulesByFirm[f.key] = Object.assign({}, DEFAULT_RULES[f.key], parsed.rulesByFirm[f.key] || {});
               });
+              /* Dec 1, 2026 correction: the five Legacy 50K evals were bought under Apex's 1-day-pass
+                 promotion — no minimum trading days; the $3,000 profit target alone passes. One-time
+                 migration so a saved 7-day minimum does not survive; the rule stays editable after. */
+              if (!parsed.oneDayPassMigrated) {
+                if (parsed.rulesByFirm.apex) parsed.rulesByFirm.apex.evalMinDays = 0;
+                parsed.oneDayPassMigrated = true;
+              }
               /* Old fleet deleted Dec 1, 2026 at the owner's request — strip any archived accounts carried in saved data so they never render again.
                  Banked also resets to $0: the $2,000 seed was spent starting the rebuild, so it no longer counts as banked progress. */
               delete parsed.archived;
@@ -697,7 +704,7 @@
           ["Safety net", "Balance must exceed <b>" + money(R.safetyNetBalance) + "</b> for payouts 1–" + R.safetyNetThroughPayout + "; dip max " + money(R.safetyNetDip, 0) + "; floor " + money(R.floorAfterSafety) + " after"],
           ["Payout size", "Min <b>" + money(R.minPayout, 0) + "</b> · cap <b>" + money(R.maxPayoutEarly, 0) + "</b> for payouts 1–" + R.maxPayoutThroughPayout + ", uncapped from #" + (R.maxPayoutThroughPayout + 1)],
           ["Split", "<b>" + R.splitFullPct + "%</b> on first " + money(R.splitFullThreshold, 0) + " extracted per account, then <b>" + R.splitAfterPct + "%</b>"],
-          ["Evaluation", "Target <b>" + money(R.evalTarget) + "</b> (+" + money(R.evalTarget - R.startBalance, 0) + ") · <b>" + money(R.evalDrawdown, 0) + " intraday trailing</b> drawdown · min <b>" + (R.evalMinDays || 7) + " trading days</b> to pass"]
+          ["Evaluation", "Target <b>" + money(R.evalTarget) + "</b> (+" + money(R.evalTarget - R.startBalance, 0) + ") · <b>" + money(R.evalDrawdown, 0) + " intraday trailing</b> drawdown · " + (R.evalMinDays > 0 ? "min <b>" + R.evalMinDays + " trading days</b> to pass" : "<b>1-day pass (promotion) — profit target only</b>: balance at or above " + money(R.evalTarget) + " passes, even in one day, as long as the " + money(R.evalDrawdown, 0) + " trailing drawdown is not breached")]
         ];
         if (firmKey === "lucid") return [
           ["Profit goal", "<b>" + money(R.profitGoal, 0) + "</b> profit per payout cycle (resets after each payout)"],
@@ -892,7 +899,7 @@
           '<span class="fig">Renews <b>' + esc(renewalLabel) + '</b><span style="display:block;font-size:.78rem;">Monthly billing deadline</span></span>' +
           '<span class="fig">To target (+'+money(R.evalTarget - R.startBalance,0)+') <b class="' + (s.balOk ? "good" : "") + '">' + targetLabel + "</b></span>" +
           '<span class="fig">Cushion above floor ' + money(s.floor) + ' ($'+(R.evalDrawdown)+' intraday trail): <b class="' + (s.cushion < 500 ? "warn" : "") + '">' + money(s.cushion) + "</b></span>" +
-          '<span class="fig">Days traded <b>' + (a.daysTraded || 0) + " / " + s.minDays + " min</b></span>" +
+          '<span class="fig">' + (s.minDays > 0 ? 'Days traded <b>' + (a.daysTraded || 0) + " / " + s.minDays + " min</b>" : 'Pass rule <b>1-day pass (promotion) — profit target only</b>') + "</span>" +
           '<div class="eval-progress payout-progress' + (s.passed ? " done" : "") + '" style="background:transparent;border:none;padding:0;">' +
             '<div class="pp-top"><span class="pp-label">To ' + money(R.evalTarget, 0) + ' target</span><span class="pp-pct">' + epct + '%</span></div>' +
             '<div class="pp-bar" role="progressbar" aria-valuenow="' + epct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to evaluation target for ' + esc(a.id) + '"><div class="pp-fill" style="width:' + epct + '%"></div></div>' +
@@ -1295,6 +1302,10 @@
             FIRMS.forEach(function (f) {
               state.rulesByFirm[f.key] = Object.assign({}, DEFAULT_RULES[f.key], state.rulesByFirm[f.key] || {});
             });
+            if (!state.oneDayPassMigrated) {
+              if (state.rulesByFirm.apex) state.rulesByFirm.apex.evalMinDays = 0;
+              state.oneDayPassMigrated = true;
+            }
             state.accounts.forEach(function (a) {
               if (!a.firm) a.firm = "apex";
               if (!a.days) a.days = []; if (!a.payouts) a.payouts = [];
