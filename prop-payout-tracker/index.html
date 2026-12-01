@@ -69,11 +69,21 @@
       .fleet-overrides{ border-top:1px solid var(--line); margin-top:6px; padding-top:12px; }
       .fleet-overrides .ov-title{ font-size:.85rem; font-weight:700; margin-bottom:8px; }
       .fleet-overrides .ov-title span{ font-weight:400; color:var(--ink-soft); }
-      .ov-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:0 14px; }
+      .ov-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:0 14px; }
       @media (max-width:640px){ .ov-grid{ grid-template-columns:1fr; } }
       .fleet-firms{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:12px 0 4px; font-size:.92rem; }
       .fleet-firms label{ display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-weight:600; min-height:2.25rem; }
       .fleet-firms input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--navy); }
+      .fleet-accounts{ margin-top:12px; }
+      .fleet-acct-group{ margin-bottom:10px; }
+      .fleet-acct-group .ga-head{ font-size:.88rem; font-weight:700; margin-bottom:2px; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; }
+      .fleet-acct-group .ga-head span{ font-weight:400; color:var(--ink-soft); }
+      .fleet-acct-group .ga-head .btn{ min-height:1.9rem; padding:3px 9px; }
+      .fleet-acct-list{ display:flex; flex-wrap:wrap; gap:2px 18px; font-size:.92rem; }
+      .fleet-acct-list label{ display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-weight:600; min-height:2.25rem; }
+      .fleet-acct-list input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--navy); }
+      .fleet-acct-list .stage{ color:var(--ink-soft); font-weight:400; font-size:.82rem; }
+      .fleet-empty-note{ color:var(--ink-soft); font-size:.92rem; }
       .fleet-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
       .fleet-count{ color:var(--ink-soft); font-size:.88rem; }
       .ladder-panel{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; margin:18px 0 8px; box-shadow:var(--shadow); }
@@ -237,25 +247,14 @@
           <h2 id="fleetTitle">Log Today's Result</h2>
           <span class="fleet-tag">Copy trade — one entry, every account</span>
         </div>
-        <p class="fleet-hint">Copy-trade native: <b>enter the day once here</b> — it posts the same day to every active account in the rebuild fleet, updating each balance, peak, day count and payout checklist.</p>
+        <p class="fleet-hint">Copy-trade native: <b>enter the day once here</b> — it posts the same day to every copied account in the fleet, updating each balance, peak, day count and payout checklist. Every account is included by default; untick any account below to leave it out of this post.</p>
         <div class="report" id="fleetReport"></div>
         <div class="fleet-grid">
           <div class="field"><label for="fleetDate">Date</label><input id="fleetDate" type="date" /></div>
           <div class="field"><label for="fleetPnl">Master day P&amp;L ($) — tap Loss for a losing day</label><div class="pnl-wrap"><button type="button" class="sign-toggle" id="fleetPnlSign" aria-pressed="false" aria-label="Toggle master P and L between win and loss">+ Win</button><input id="fleetPnl" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 420 or 180 as a loss" /></div><div class="sub-hint">No minus key needed — the Win / Loss button sets the sign.</div></div>
         </div>
-        <div class="fleet-overrides">
-          <div class="ov-title">Per-firm amount <span>— optional. Leave blank to use the master amount for that firm.</span></div>
-          <div class="ov-grid">
-            <div class="field"><label for="fleetPnlApex">Apex amount ($)</label><div class="pnl-wrap"><button type="button" class="sign-toggle" id="fleetPnlApexSign" aria-pressed="false" aria-label="Toggle Apex amount between win and loss">+ Win</button><input id="fleetPnlApex" type="text" inputmode="decimal" autocomplete="off" placeholder="Master amount" /></div></div>
-            <div class="field"><label for="fleetPnlLucid">Lucid amount ($)</label><div class="pnl-wrap"><button type="button" class="sign-toggle" id="fleetPnlLucidSign" aria-pressed="false" aria-label="Toggle Lucid amount between win and loss">+ Win</button><input id="fleetPnlLucid" type="text" inputmode="decimal" autocomplete="off" placeholder="Master amount" /></div></div>
-            <div class="field"><label for="fleetPnlTradeify">Tradeify amount ($)</label><div class="pnl-wrap"><button type="button" class="sign-toggle" id="fleetPnlTradeifySign" aria-pressed="false" aria-label="Toggle Tradeify amount between win and loss">+ Win</button><input id="fleetPnlTradeify" type="text" inputmode="decimal" autocomplete="off" placeholder="Master amount" /></div></div>
-          </div>
-        </div>
-        <div class="fleet-firms" id="fleetFirms">
-          <label><input type="checkbox" data-fleet-firm="apex" checked /> Apex — rebuild fleet (funded + evaluations)</label>
-          <label><input type="checkbox" data-fleet-firm="lucid" /> Lucid — when added later</label>
-          <label><input type="checkbox" data-fleet-firm="tradeify" /> Tradeify — when added later</label>
-        </div>
+        <div class="fleet-overrides" id="fleetOverrides"></div>
+        <div class="fleet-accounts" id="fleetAccounts"></div>
         <div class="fleet-actions">
           <button class="btn gold" id="btnFleetApply">Apply to all copied accounts</button>
           <span class="fleet-count" id="fleetCount"></span>
@@ -829,6 +828,7 @@
           }
         });
         $("firms").innerHTML = html;
+        if (typeof renderFleetControls === "function") renderFleetControls();
         if (typeof updateFleetCount === "function") updateFleetCount();
       }
       function stat(num, lbl) {
@@ -1197,21 +1197,109 @@
         else if (action === "remove") removeDialog(a);
       });
       /* ---------------- fleet (copy-trade) day entry ---------------- */
-      var FLEET_OVERRIDE_IDS = { apex: "fleetPnlApex", lucid: "fleetPnlLucid", tradeify: "fleetPnlTradeify" };
-      function selectedFleetFirms() {
-        var out = [];
-        document.querySelectorAll("[data-fleet-firm]").forEach(function (cb) { if (cb.checked) out.push(cb.getAttribute("data-fleet-firm")); });
-        return out;
+      /* Firm-agnostic: the accounts a fleet post applies to, and the per-firm amount
+         overrides, are generated from the accounts actually in the tracker — there is
+         no fixed firm list. Every account is included by default; unticking an
+         account below excludes it from the next post. New firms appear automatically
+         as soon as an account from that firm is added. */
+      var fleetExcluded = {}; /* account id -> true when unticked */
+      function firmLabel(key) {
+        for (var i = 0; i < FIRMS.length; i++) if (FIRMS[i].key === key) return FIRMS[i].name;
+        return key;
+      }
+      function fleetFirmKeys() {
+        var seen = [], map = {};
+        state.accounts.forEach(function (a) { if (!map[a.firm]) { map[a.firm] = true; seen.push(a.firm); } });
+        return seen;
+      }
+      function ovId(fk) { return "fleetOv-" + String(fk).replace(/[^A-Za-z0-9_-]/g, "-"); }
+      function includedFleetAccounts() {
+        return state.accounts.filter(function (a) { return !fleetExcluded[a.id]; });
+      }
+      function renderFleetControls() {
+        var ovBox = $("fleetOverrides"), acctBox = $("fleetAccounts");
+        if (!ovBox || !acctBox) return;
+        /* Preserve typed override amounts and tick states across re-renders */
+        var savedOv = {};
+        ovBox.querySelectorAll("[data-fleet-ov]").forEach(function (inp) {
+          savedOv[inp.getAttribute("data-fleet-ov")] = { v: inp.value, neg: inp.dataset.pendingNeg === "1" };
+        });
+        acctBox.querySelectorAll("[data-fleet-acct]").forEach(function (cb) {
+          var id = cb.getAttribute("data-fleet-acct");
+          if (cb.checked) delete fleetExcluded[id]; else fleetExcluded[id] = true;
+        });
+        var firms = fleetFirmKeys();
+        /* Per-firm amount overrides — only meaningful once 2+ firms are on the board */
+        if (firms.length >= 2) {
+          ovBox.innerHTML = '<div class="ov-title">Per-firm amount <span>— optional. Leave blank to use the master amount for that firm.</span></div>' +
+            '<div class="ov-grid">' + firms.map(function (fk) {
+              var id = ovId(fk);
+              return '<div class="field"><label for="' + id + '">' + esc(firmLabel(fk)) + ' amount ($)</label>' +
+                '<div class="pnl-wrap"><button type="button" class="sign-toggle" id="' + id + 'Sign" aria-pressed="false" aria-label="Toggle ' + esc(firmLabel(fk)) + ' amount between win and loss">+ Win</button>' +
+                '<input id="' + id + '" data-fleet-ov="' + esc(fk) + '" type="text" inputmode="decimal" autocomplete="off" placeholder="Master amount" /></div></div>';
+            }).join("") + "</div>";
+          firms.forEach(function (fk) {
+            var id = ovId(fk), inp = $(id);
+            if (inp && savedOv[fk]) { inp.value = savedOv[fk].v; if (savedOv[fk].neg) inp.dataset.pendingNeg = "1"; }
+            wirePnlToggle(id, id + "Sign");
+            if (inp) inp.addEventListener("input", function () { var b = $("btnFleetApply"); if (b) b.textContent = "Apply to all copied accounts"; });
+          });
+        } else {
+          ovBox.innerHTML = "";
+        }
+        /* Per-account include toggles, grouped by whatever firms exist on the board */
+        if (!state.accounts.length) {
+          acctBox.innerHTML = '<div class="fleet-empty-note">No accounts in the tracker yet — accounts you add appear here automatically, from any firm.</div>';
+          return;
+        }
+        acctBox.innerHTML = firms.map(function (fk) {
+          var list = state.accounts.filter(function (a) { return a.firm === fk; });
+          var fN = list.filter(function (a) { return a.stage === "funded"; }).length;
+          var eN = list.length - fN;
+          var labels = list.map(function (a) {
+            return '<label><input type="checkbox" data-fleet-acct="' + esc(a.id) + '"' + (fleetExcluded[a.id] ? "" : " checked") + " /> " +
+              esc(a.id) + ' <span class="stage">' + (a.stage === "funded" ? "funded" : "evaluation") + "</span></label>";
+          }).join("");
+          return '<div class="fleet-acct-group"><div class="ga-head">' + esc(firmLabel(fk)) +
+            ' <span>— ' + list.length + " account" + (list.length === 1 ? "" : "s") + " (" + fN + " funded · " + eN + " evaluations)</span>" +
+            ' <button type="button" class="btn ghost small" data-fleet-all="' + esc(fk) + '">All</button>' +
+            ' <button type="button" class="btn ghost small" data-fleet-none="' + esc(fk) + '">None</button></div>' +
+            '<div class="fleet-acct-list">' + labels + "</div></div>";
+        }).join("");
+        acctBox.querySelectorAll("[data-fleet-acct]").forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            var id = cb.getAttribute("data-fleet-acct");
+            if (cb.checked) delete fleetExcluded[id]; else fleetExcluded[id] = true;
+            fleetReportMsg("");
+            var b = $("btnFleetApply"); if (b) b.textContent = "Apply to all copied accounts";
+            updateFleetCount();
+          });
+        });
+        acctBox.querySelectorAll("[data-fleet-all]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var fk = btn.getAttribute("data-fleet-all");
+            state.accounts.forEach(function (a) { if (a.firm === fk) delete fleetExcluded[a.id]; });
+            renderFleetControls(); updateFleetCount();
+          });
+        });
+        acctBox.querySelectorAll("[data-fleet-none]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var fk = btn.getAttribute("data-fleet-none");
+            state.accounts.forEach(function (a) { if (a.firm === fk) fleetExcluded[a.id] = true; });
+            renderFleetControls(); updateFleetCount();
+          });
+        });
       }
       function updateFleetCount() {
         var el = $("fleetCount"); if (!el) return;
-        var firms = selectedFleetFirms();
-        var list = state.accounts.filter(function (a) { return firms.indexOf(a.firm) !== -1; });
+        var list = includedFleetAccounts();
         var fundedN = list.filter(function (a) { return a.stage === "funded"; }).length;
         var evalN = list.length - fundedN;
-        el.textContent = list.length
-          ? "Will post to " + list.length + " account" + (list.length === 1 ? "" : "s") + " — " + fundedN + " funded" + (evalN ? " + " + evalN + " evaluations" : "")
-          : "No firms selected — tick at least one firm above.";
+        el.textContent = !state.accounts.length
+          ? "No accounts in the tracker yet."
+          : list.length
+            ? "Will post to " + list.length + " account" + (list.length === 1 ? "" : "s") + " — " + fundedN + " funded" + (evalN ? " + " + evalN + " evaluations" : "")
+            : "No accounts ticked — tick at least one account above.";
         var btn = $("btnFleetApply"); if (btn) btn.disabled = !list.length;
       }
       function fleetReportMsg(msg, isErr) {
@@ -1221,34 +1309,26 @@
       }
       (function wireFleetPanel() {
         wirePnlToggle("fleetPnl", "fleetPnlSign");
-        wirePnlToggle("fleetPnlApex", "fleetPnlApexSign");
-        wirePnlToggle("fleetPnlLucid", "fleetPnlLucidSign");
-        wirePnlToggle("fleetPnlTradeify", "fleetPnlTradeifySign");
         var dateEl = $("fleetDate"); if (dateEl && !dateEl.value) dateEl.value = todayStr();
-        document.querySelectorAll("[data-fleet-firm]").forEach(function (cb) {
-          cb.addEventListener("change", function () { fleetReportMsg(""); var b = $("btnFleetApply"); if (b) b.textContent = "Apply to all copied accounts"; updateFleetCount(); });
-        });
-        ["fleetPnl", "fleetPnlApex", "fleetPnlLucid", "fleetPnlTradeify", "fleetDate"].forEach(function (id) {
+        ["fleetPnl", "fleetDate"].forEach(function (id) {
           var inp = $(id); if (inp) inp.addEventListener("input", function () { var b = $("btnFleetApply"); if (b) b.textContent = "Apply to all copied accounts"; });
         });
         var applyBtn = $("btnFleetApply");
         if (applyBtn) applyBtn.addEventListener("click", function () {
-          var firms = selectedFleetFirms();
-          if (!firms.length) { fleetReportMsg("Tick at least one firm to post to.", true); return; }
+          var targets = includedFleetAccounts();
+          if (!targets.length) { fleetReportMsg("Tick at least one account to post to.", true); return; }
           var date = ($("fleetDate") && $("fleetDate").value) || todayStr();
           var masterRaw = $("fleetPnl").value.trim();
           var master = masterRaw === "" ? NaN : parseFloat(masterRaw);
-          var pnlByFirm = {}, missing = [];
-          firms.forEach(function (fk) {
-            var ovEl = $(FLEET_OVERRIDE_IDS[fk]);
+          var pnlByAcct = {}, missing = [];
+          targets.forEach(function (a) {
+            var ovEl = $(ovId(a.firm));
             var ovRaw = ovEl ? ovEl.value.trim() : "";
             var v = ovRaw !== "" ? parseFloat(ovRaw) : master;
-            if (isNaN(v)) missing.push(firmOf(fk).name);
-            else pnlByFirm[fk] = v;
+            if (isNaN(v)) { if (missing.indexOf(a.firm) === -1) missing.push(a.firm); }
+            else pnlByAcct[a.id] = v;
           });
-          if (missing.length) { fleetReportMsg("Enter a master P&L — or a per-firm amount — for: " + missing.join(", ") + ".", true); return; }
-          var targets = state.accounts.filter(function (a) { return firms.indexOf(a.firm) !== -1; });
-          if (!targets.length) { fleetReportMsg("No accounts on the board for the selected firm(s) yet.", true); return; }
+          if (missing.length) { fleetReportMsg("Enter a master P&L — or a per-firm amount — for: " + missing.map(firmLabel).join(", ") + ".", true); return; }
           /* Duplicate-date guard: first click warns, second click confirms */
           var already = targets.filter(function (a) { return (a.days || []).some(function (d) { return d.date === date; }); }).length;
           if (already && applyBtn.textContent.indexOf("Confirm") !== 0) {
@@ -1256,20 +1336,23 @@
             applyBtn.textContent = "Confirm — post anyway";
             return;
           }
-          var n = applyFleetDay(date, pnlByFirm, firms);
-          save(); render();
+          targets.forEach(function (a) { applyDayToAccount(a, date, pnlByAcct[a.id]); });
+          /* Clear the amount fields before render() rebuilds the dynamic controls */
           resetPnlField("fleetPnl", "fleetPnlSign");
-          resetPnlField("fleetPnlApex", "fleetPnlApexSign");
-          resetPnlField("fleetPnlLucid", "fleetPnlLucidSign");
-          resetPnlField("fleetPnlTradeify", "fleetPnlTradeifySign");
+          fleetFirmKeys().forEach(function (fk) { resetPnlField(ovId(fk), ovId(fk) + "Sign"); });
+          save(); render();
           applyBtn.textContent = "Apply to all copied accounts";
-          var summary = firms.map(function (fk) {
-            var v = pnlByFirm[fk];
-            return firmOf(fk).name.split(" ")[0] + " " + (v < 0 ? "−" + money(-v) : "+" + money(v));
+          var firmsUsed = [];
+          targets.forEach(function (a) { if (firmsUsed.indexOf(a.firm) === -1) firmsUsed.push(a.firm); });
+          var summary = firmsUsed.map(function (fk) {
+            var first = targets.filter(function (a) { return a.firm === fk; })[0];
+            var v = pnlByAcct[first.id];
+            return firmLabel(fk).split(" ")[0] + " " + (v < 0 ? "−" + money(-v) : "+" + money(v));
           }).join(" · ");
-          fleetReportMsg("Posted for " + date + " to " + n + " account(s): " + summary + ". Balances, day counts and payout progress updated.");
-          toast("Fleet day logged — " + n + " account(s) updated");
+          fleetReportMsg("Posted for " + date + " to " + targets.length + " account(s): " + summary + ". Balances, day counts and payout progress updated.");
+          toast("Fleet day logged — " + targets.length + " account(s) updated");
         });
+        renderFleetControls();
         updateFleetCount();
       })();
 
