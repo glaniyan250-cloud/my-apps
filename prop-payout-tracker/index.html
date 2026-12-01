@@ -94,12 +94,6 @@
       .alloc-box .val{ font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; }
       .alloc-box .note{ font-size:.84rem; color:var(--ink-soft); }
       .goal-bar-wrap{ margin-top:14px; }
-      .archive-panel{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:18px 0 8px; box-shadow:var(--shadow); }
-      .archive-panel h2{ margin:0; font-size:1.1rem; }
-      .archive-list{ margin-top:12px; display:flex; flex-direction:column; gap:6px; }
-      .archive-row{ display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:.88rem; border-top:1px solid var(--line); padding:8px 0; }
-      .archive-row .aid{ font-weight:600; word-break:break-all; min-width:220px; }
-      .archive-badge{ background:var(--red-bg); color:var(--red); border:1px solid var(--red); border-radius:99px; padding:2px 8px; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
       .id-edit-input{ font-family:ui-monospace,monospace; }
       .toolbar{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; }
       .btn{ appearance:none; border:1px solid var(--navy); background:var(--navy); color:var(--on-navy);
@@ -243,7 +237,7 @@
           <h2 id="fleetTitle">Log Today's Result</h2>
           <span class="fleet-tag">Copy trade — one entry, every account</span>
         </div>
-        <p class="fleet-hint">Copy-trade native: <b>enter the day once here</b> — it posts the same day to every active account in the rebuild fleet, updating each balance, peak, day count and payout checklist. Archived accounts are closed and do not receive entries.</p>
+        <p class="fleet-hint">Copy-trade native: <b>enter the day once here</b> — it posts the same day to every active account in the rebuild fleet, updating each balance, peak, day count and payout checklist.</p>
         <div class="report" id="fleetReport"></div>
         <div class="fleet-grid">
           <div class="field"><label for="fleetDate">Date</label><input id="fleetDate" type="date" /></div>
@@ -278,7 +272,6 @@
 
       <div id="ladder"></div>
       <div id="firms"></div>
-      <div id="archive"></div>
 
       <footer>Data is stored in this browser only. Export a JSON backup regularly and keep it somewhere safe. Rebuild started Dec 1, 2026.</footer>
     </div>
@@ -290,10 +283,10 @@
 
     <script>
       "use strict";
-      var STORE_KEY = "propPayoutTracker.v3";
-      var DATA_VERSION = 3;
+      var STORE_KEY = "propPayoutTracker.v4";
+      var DATA_VERSION = 4;
       var GOAL = 2500000;
-      var BANKED_SEED = 2000;
+      var BANKED_SEED = 0;
 
       var FIRMS = [
         { key: "apex",     name: "Apex Trader Funding", program: "Legacy 50K Tradovate" },
@@ -355,31 +348,6 @@
         return a;
       }
 
-      function seedArchive() {
-        var arch = [];
-        var fb = { 21:51528, 22:51388, 23:49694, 24:49686, 25:49694, 26:49686, 27:49686, 28:49686, 29:49679, 30:49034 };
-        for (var n = 21; n <= 30; n++) {
-          var bal = fb[n];
-          var a = acct("PAAPEX308175" + String(n).padStart(7, "0"), "apex", "funded", bal, Math.max(50000, bal));
-          if (n === 21) { a.payouts = [{ date: "2026-11-20", amount: 2000 }]; a.cycleStart = bal; }
-          a.closedDate = "2026-12-01"; a.closedReason = "Closed — blown / fleet reset Dec 1, 2026";
-          arch.push(a);
-        }
-        for (var e = 67; e <= 76; e++) {
-          var ea = acct("APEX308175" + String(e).padStart(7, "0"), "apex", "eval", 49346.29, 50000, { daysTraded: 2 });
-          ea.closedDate = "2026-12-01"; ea.closedReason = "Closed — blown / fleet reset Dec 1, 2026";
-          arch.push(ea);
-        }
-        arch.push((function(){ var x=acct("LTF05074768070001", "lucid", "funded", 49695, 50512, { seedBiggest: 512 }); x.closedDate="2026-12-01"; x.closedReason="Closed — blown / fleet reset Dec 1, 2026"; return x; })());
-        ["LTF05074768070002","LTF05074768070003","LTF05074768070004","LTF05074768070005"].forEach(function (id) {
-          var x = acct(id, "lucid", "funded", 49184, 50000); x.closedDate="2026-12-01"; x.closedReason="Closed — blown / fleet reset Dec 1, 2026"; arch.push(x);
-        });
-        arch.push((function(){ var x=acct("FTDFYSLX50675866456", "tradeify", "funded", 49809.85, 50483.72, { daysTraded: 3, winBase: 3 }); x.closedDate="2026-12-01"; x.closedReason="Closed — blown / fleet reset Dec 1, 2026"; return x; })());
-        ["FTDFYSLX50104692397","FTDFYSLX50157402705","FTDFYSLX50695336857","FTDFYSLX50344317877"].forEach(function (id) {
-          var x = acct(id, "tradeify", "funded", 49817.35, 50491.22, { daysTraded: 3, winBase: 3 }); x.closedDate="2026-12-01"; x.closedReason="Closed — blown / fleet reset Dec 1, 2026"; arch.push(x);
-        });
-        return arch;
-      }
       var REAL_APEX_IDS = ["APEX-308175-77", "APEX-308175-78", "APEX-308175-79", "APEX-308175-80", "APEX-308175-81"];
       function seedAccounts() {
         var list = [];
@@ -397,7 +365,7 @@
       function defaultState() {
         var rules = {};
         FIRMS.forEach(function (f) { rules[f.key] = Object.assign({}, DEFAULT_RULES[f.key]); });
-        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), archived: seedArchive(), bankedSeed: BANKED_SEED, goal: GOAL };
+        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), bankedSeed: BANKED_SEED, goal: GOAL };
       }
 
       function loadState() {
@@ -409,8 +377,10 @@
               FIRMS.forEach(function (f) {
                 parsed.rulesByFirm[f.key] = Object.assign({}, DEFAULT_RULES[f.key], parsed.rulesByFirm[f.key] || {});
               });
-              if (!Array.isArray(parsed.archived)) parsed.archived = seedArchive();
-              if (parsed.bankedSeed === undefined) parsed.bankedSeed = BANKED_SEED;
+              /* Old fleet deleted Dec 1, 2026 at the owner's request — strip any archived accounts carried in saved data so they never render again.
+                 Banked also resets to $0: the $2,000 seed was spent starting the rebuild, so it no longer counts as banked progress. */
+              delete parsed.archived;
+              parsed.bankedSeed = BANKED_SEED;
               if (!parsed.goal) parsed.goal = GOAL;
               parsed.accounts.forEach(function (a) {
                 if (!a.firm) a.firm = "apex";
@@ -447,10 +417,14 @@
             }
           }
         } catch (err) {}
-        /* Version bump: any old v2 data is ignored — force archived + new fleet */
-        try { localStorage.removeItem("propPayoutTracker.v2"); } catch(e){}
         return defaultState();
       }
+
+      /* Purge every older saved copy (v2/v3 held the deleted old fleet) so it can never resurface */
+      try {
+        localStorage.removeItem("propPayoutTracker.v2");
+        localStorage.removeItem("propPayoutTracker.v3");
+      } catch (e) {}
 
       var state = loadState();
       function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) {} }
@@ -746,12 +720,9 @@
       /* ---------------- rendering ---------------- */
       function totalBankedAll() {
         var activePaid = state.accounts.reduce(function (s, a) { return s + totalPaid(a); }, 0);
-        /* You-keep amounts: for Apex, split is already reflected in payout logging? Payouts stored are gross requested amounts.
-           Banked toward goal = seed $2,000 (you-keep from PA…21) + you-keep from active payouts.
-           To keep it simple and auditable, banked = seed + sum of (payout * split at time) approximated by stored payouts' gross * current split logic:
-           We store payouts as gross; you-keep is derived in UI. For goal, use gross * split factor per account history is complex, so we use:
-           seed + active payouts converted via each account's totalPaid split — for Apex first $25k at 100%, remainder 90%.
-           Simpler: compute you-keep per account from its payouts sequentially. */
+        /* Banked toward goal = you-keep from the active fleet's payouts only (fresh start Dec 1, 2026 — no seed carried in).
+           Payouts are stored gross; you-keep is computed per account from its payouts sequentially
+           (for Apex: first $25k at 100%, remainder at 90%; other firms at their flat split). */
         var activeKeep = 0;
         state.accounts.forEach(function(a){
           var R = rules(a);
@@ -799,25 +770,12 @@
         el.innerHTML = '<section class="ladder-panel"><h2>Rebuild ladder</h2><p class="sub">Pairs and batches funded from payouts. You hold <b>'+paCount+' funded</b> + <b>'+(activeCount-paCount)+' in evaluation</b> ('+activeCount+' active total). Next milestone: '+(paCount<5?"pass the first 5 evals → first PAs":paCount<20?"fill to 20 PAs (Apex cap)":paCount<30?"build the 30-account core":"grow to 125")+'.</p>' +
           '<div class="ladder-steps">'+stepsHtml+'</div>' +
           '<div class="alloc-grid">' +
-            '<div class="alloc-box"><div class="lbl">Banked toward $2.5M goal</div><div class="val">'+money(banked.totalKeep)+'</div><div class="note">Includes '+money(state.bankedSeed||BANKED_SEED)+' seed — PA…21 payout in Wise Dec 1, 2026. Plus '+money(banked.keepActive)+' kept from rebuild payouts.</div></div>' +
+            '<div class="alloc-box"><div class="lbl">Banked toward $2.5M goal</div><div class="val">'+money(banked.totalKeep)+'</div><div class="note">Fresh start Dec 1, 2026 — builds from the new fleet\'s payouts only. '+money(banked.keepActive)+' kept from rebuild payouts so far.</div></div>' +
             '<div class="alloc-box"><div class="lbl">To scaling — 2/3</div><div class="val">'+money(scaling)+'</div><div class="note">Two-thirds of payout cash buys the next accounts.</div></div>' +
             '<div class="alloc-box"><div class="lbl">Personal — 1/3</div><div class="val">'+money(personal)+'</div><div class="note">One-third of payout cash is personal.</div></div>' +
           '</div>' +
           '<div class="goal-bar-wrap"><div class="payout-progress"><div class="pp-top"><span class="pp-label">Progress to $2.5M owned capital</span><span class="pp-pct">'+pct.toFixed(2)+'%</span></div><div class="pp-bar"><div class="pp-fill" style="width:'+Math.max(0.3,pct)+'%"></div></div><div class="pp-binding">'+money(banked.totalKeep)+' of '+money(goal)+' banked · '+money(goal - banked.totalKeep)+' to go</div></div></div>' +
           '</section>';
-      }
-      function renderArchive() {
-        var el = $("archive"); if (!el) return;
-        var arch = state.archived || [];
-        if (!arch.length) { el.innerHTML = ""; return; }
-        var byFirm = {};
-        arch.forEach(function(a){ byFirm[a.firm]=(byFirm[a.firm]||0)+1; });
-        var rows = arch.map(function(a){
-          return '<div class="archive-row"><span class="aid">'+esc(a.id)+'</span><span>'+esc(firmOf(a.firm).name)+' · '+esc(a.stage==="funded"?"Funded":"Evaluation")+'</span><span>Balance at close '+money(a.balance)+'</span><span class="archive-badge">Closed Dec 1, 2026</span></div>';
-        }).join("");
-        el.innerHTML = '<section class="archive-panel"><div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;"><h2>Archived fleet — history</h2><span style="color:var(--ink-soft);font-size:.9rem;">'+arch.length+' accounts closed / blown as of Dec 1, 2026 — kept for history, not deleted. Apex '+ (byFirm.apex||0) +' (10 funded + 10 evals) · Lucid '+(byFirm.lucid||0)+' · Tradeify '+(byFirm.tradeify||0)+'.</span></div><p style="color:var(--ink-soft);font-size:.9rem;margin:8px 0 0;">Banked toward the goal from this fleet stays <b style="color:var(--ink);">'+money(state.bankedSeed||BANKED_SEED)+'</b> — the PA…21 payout received in Wise Dec 1, 2026. Archived accounts do not receive new day entries.</p><button class="btn ghost small" id="btnToggleArchive" style="margin-top:10px;">Show / hide archived accounts</button><div class="archive-list" id="archiveList" style="display:none;">'+rows+'</div></section>';
-        var btn = $("btnToggleArchive");
-        if (btn) btn.addEventListener("click", function(){ var list=$("archiveList"); if(list) list.style.display = list.style.display==="none" ? "flex" : "none"; });
       }
       function render() {
         var funded = state.accounts.filter(function (a) { return a.stage === "funded"; });
@@ -864,7 +822,6 @@
           }
         });
         $("firms").innerHTML = html;
-        renderArchive();
         if (typeof updateFleetCount === "function") updateFleetCount();
       }
       function stat(num, lbl) {
@@ -999,7 +956,7 @@
           '<div class="field"><label>Firm / program</label><select id="mFirm">' + firmOptions("apex") + "</select></div>" +
           '<div class="form-grid"><div class="field"><label>Stage</label><select id="mStage"><option value="funded">Funded</option><option value="eval">Evaluation</option></select></div>' +
           '<div class="field"><label>Default balance ($) if a line has none</label><input id="mBal" type="number" step="0.01" value="50000" /></div></div>' +
-          '<div class="field"><label>Account IDs — one per line</label><textarea id="mIds" placeholder="PAAPEX3081750000031&#10;PAAPEX3081750000032, 51250.40"></textarea></div>' +
+          '<div class="field"><label>Account IDs — one per line</label><textarea id="mIds" placeholder="APEX-308175-82&#10;APEX-308175-83, 51250.40"></textarea></div>' +
           actions("Close"), true);
         $("modalSave").textContent = "Add accounts";
         $("modalSave").onclick = function () {
@@ -1145,7 +1102,6 @@
           var nid = $("mNewId").value.trim(), rep = $("mReport");
           if (!nid) { rep.textContent = "Enter an account number."; rep.className = "report show err"; return; }
           if (nid !== a.id && findAccount(nid)) { rep.textContent = "That number is already used by another active account."; rep.className = "report show err"; return; }
-          if (nid !== a.id && (state.archived||[]).some(function(x){return x.id===nid;})) { rep.textContent = "That number belongs to an archived account — use a different number."; rep.className = "report show err"; return; }
           a.id = nid;
           a.purchaseNote = $("mNote").value.trim();
           if (nid.indexOf("pending") === -1 && nid.indexOf("NEW-") === -1) a.pendingNumber = false;
@@ -1332,8 +1288,9 @@
             if (!parsed || !Array.isArray(parsed.accounts) || !parsed.rulesByFirm) throw new Error("bad file");
             state = parsed;
             state.dataVersion = DATA_VERSION;
-            if (!Array.isArray(state.archived)) state.archived = seedArchive();
-            if (state.bankedSeed === undefined) state.bankedSeed = BANKED_SEED;
+            /* Strip the deleted old fleet and the spent $2,000 seed from any older backup */
+            delete state.archived;
+            state.bankedSeed = BANKED_SEED;
             if (!state.goal) state.goal = GOAL;
             FIRMS.forEach(function (f) {
               state.rulesByFirm[f.key] = Object.assign({}, DEFAULT_RULES[f.key], state.rulesByFirm[f.key] || {});
