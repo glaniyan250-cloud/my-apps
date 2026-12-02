@@ -368,29 +368,39 @@
          Select Flex funded accounts. Every balance here is a dashboard estimate, so each
          account carries needsConfirm and shows a "confirm" chip until its balance is
          corrected through Edit balance / Update. */
+      var APEX_PA_DASHBOARD_NOTE_21 = "Dashboard-confirmed Dec 2, 2026 · threshold locked at $50,100 (paid out Nov 30)";
+      var APEX_PA_DASHBOARD_NOTE_22 = "Balance dashboard-confirmed Dec 2, 2026 · trailing threshold still to confirm from Account Summary";
+      var APEX_PA_DASHBOARD_NOTE_30 = "Balance dashboard-confirmed Dec 2, 2026 · trailing threshold still to confirm from Account Summary before trading";
+      var APEX_EVAL_DASHBOARD_NOTE = "Dashboard-confirmed Dec 2, 2026 · alive, −$1,759 · renews Dec 19, 2026 at $49.40 — keep-or-cancel pending";
+      function apexEvalDashboard(n) {
+        if (n === 71) return { balance: 48240.94, peak: 50276, threshold: 47776 };
+        return { balance: 48240.94, peak: 50283, threshold: 47783 };
+      }
       function buildSurvivorAccounts() {
         var list = [];
-        var pa21 = acct("PA-APEX-308175-21", "apex", "funded", 50600, 52600, { daysTraded: 0 });
+        var pa21 = acct("PA-APEX-308175-21", "apex", "funded", 50423, 52600, { daysTraded: 0 });
         pa21.payouts = [{ date: "2026-11-30", amount: 2000, preRebuild: true }];
         pa21.cycleStart = 50600;
-        pa21.purchaseNote = "Seeded at post-payout minimum ($2,000 paid Nov 30) — confirm exact balance from dashboard";
-        pa21.needsConfirm = true;
+        pa21.lockedFloor = 50100;
+        pa21.purchaseNote = APEX_PA_DASHBOARD_NOTE_21;
+        pa21.needsConfirm = false;
         list.push(pa21);
-        var pa22 = acct("PA-APEX-308175-22", "apex", "funded", 50000, 50000, { daysTraded: 0 });
-        pa22.purchaseNote = "Balance to confirm from dashboard";
+        var pa22 = acct("PA-APEX-308175-22", "apex", "funded", 50282, 50282, { daysTraded: 0 });
+        pa22.purchaseNote = APEX_PA_DASHBOARD_NOTE_22;
         pa22.needsConfirm = true;
         list.push(pa22);
         var pa30 = acct("PA-APEX-308175-30", "apex", "funded", 47928.46, 50300, { daysTraded: 0 });
-        pa30.purchaseNote = "Balance Dec 1; threshold estimated — confirm from dashboard before trading";
+        pa30.purchaseNote = APEX_PA_DASHBOARD_NOTE_30;
         pa30.needsConfirm = true;
         list.push(pa30);
         for (var n = 67; n <= 76; n++) {
-          var ev = acct("APEX-308175-" + n, "apex", "eval", 50000, 50000, { daysTraded: 0 });
-          ev.purchaseNote = "Status to confirm: live / failed / reset — renews Dec 19, 2026 at $49.40; keep-or-cancel pending";
+          var dd = apexEvalDashboard(n);
+          var ev = acct("APEX-308175-" + n, "apex", "eval", dd.balance, dd.peak, { daysTraded: 0 });
+          ev.purchaseNote = APEX_EVAL_DASHBOARD_NOTE;
           ev.purchaseDate = "2026-11-19";
           ev.renewalDate = "2026-12-19";
           ev.pendingNumber = false;
-          ev.needsConfirm = true;
+          ev.needsConfirm = false;
           list.push(ev);
         }
         for (var t = 1; t <= 5; t++) {
@@ -468,6 +478,41 @@
           target.purchaseNote = LUCID_DASHBOARD_NOTE;
         });
       }
+      /* True-up saved Apex survivor accounts to the Dec 2, 2026 dashboard figures, in place:
+         dashboard balances / peaks win over seeded estimates; user-logged days and payouts
+         are preserved untouched. PA…21 clears its confirm chip (threshold locked at $50,100);
+         PA…22 / PA…30 keep theirs — only their balances were on the dashboard list, their
+         trailing thresholds still need Account Summary. Old evals 67–76 are all alive:
+         balance $48,240.94, peak $50,283 (…71: $50,276 → threshold $47,776), chips cleared.
+         An account the owner removed is not re-added. */
+      function trueUpApexAccounts(accounts) {
+        function find(id) { for (var i = 0; i < accounts.length; i++) if (accounts[i].id === id) return accounts[i]; return null; }
+        var pa21 = find("PA-APEX-308175-21");
+        if (pa21) {
+          pa21.balance = 50423; pa21.peak = 52600; pa21.lockedFloor = 50100;
+          pa21.needsConfirm = false; pa21.purchaseNote = APEX_PA_DASHBOARD_NOTE_21;
+          var hasPre = (pa21.payouts || []).some(function (p) { return p.amount === 2000 && p.date === "2026-11-30"; });
+          if (!hasPre) { pa21.payouts = pa21.payouts || []; pa21.payouts.push({ date: "2026-11-30", amount: 2000, preRebuild: true }); }
+        }
+        var pa22 = find("PA-APEX-308175-22");
+        if (pa22) {
+          pa22.balance = 50282; if ((pa22.peak || 0) < 50282) pa22.peak = 50282;
+          pa22.needsConfirm = true; pa22.purchaseNote = APEX_PA_DASHBOARD_NOTE_22;
+        }
+        var pa30 = find("PA-APEX-308175-30");
+        if (pa30) {
+          pa30.balance = 47928.46;
+          pa30.needsConfirm = true; pa30.purchaseNote = APEX_PA_DASHBOARD_NOTE_30;
+        }
+        for (var n = 67; n <= 76; n++) {
+          var ev = find("APEX-308175-" + n);
+          if (!ev) continue;
+          var dd = apexEvalDashboard(n);
+          ev.balance = dd.balance; ev.peak = dd.peak; ev.failed = false;
+          ev.needsConfirm = false; ev.purchaseNote = APEX_EVAL_DASHBOARD_NOTE;
+          ev.renewalDate = "2026-12-19";
+        }
+      }
       function seedAccounts() {
         var list = [];
         REAL_APEX_IDS.forEach(function (id) {
@@ -487,7 +532,7 @@
       function defaultState() {
         var rules = {};
         FIRMS.forEach(function (f) { rules[f.key] = Object.assign({}, DEFAULT_RULES[f.key]); });
-        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), bankedSeed: BANKED_SEED, goal: GOAL, oneDayPassMigrated: true, ftmoSeeded: true, survivorsSeeded: true, lucidSeeded: true, lucidDashboardConfirmed: true };
+        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), bankedSeed: BANKED_SEED, goal: GOAL, oneDayPassMigrated: true, ftmoSeeded: true, survivorsSeeded: true, lucidSeeded: true, lucidDashboardConfirmed: true, apexDashboardConfirmed: true };
       }
 
       function loadState() {
@@ -588,6 +633,13 @@
               if (!parsed.lucidDashboardConfirmed) {
                 trueUpLucidAccounts(parsed.accounts);
                 parsed.lucidDashboardConfirmed = true;
+              }
+              /* True-up Apex survivors to the dashboard-confirmed Dec 2, 2026 figures —
+                 one-time migration, same safety as the Lucid true-up: matches by ID,
+                 dashboard balances/peaks win, logged days and payouts preserved. */
+              if (!parsed.apexDashboardConfirmed) {
+                trueUpApexAccounts(parsed.accounts);
+                parsed.apexDashboardConfirmed = true;
               }
               return parsed;
             }
@@ -782,7 +834,9 @@
         return { checks: checks, qualifies: apexQual, progress: apexProg.pct, binding: apexProg.binding, bindingDetail: apexProg.bindingDetail,
           available: available, payoutCount: payoutCount, paid: paid, splitNow: splitNow,
           kv: [["Payouts taken", payoutCount], ["Total paid out", money(paid)], ["Split on next payout", splitNow + "%"],
-               ["Biggest day (cycle)", money(big)], ["Cycle profit", money(consBaseProfit)], ["Lifetime profit", money(totalProfit)]] };
+               ["Biggest day (cycle)", money(big)], ["Cycle profit", money(consBaseProfit)], ["Lifetime profit", money(totalProfit)],
+               ["Trailing threshold", a.lockedFloor ? money(a.lockedFloor) + " (locked)" : money(Math.min((a.peak || R.startBalance) - (R.evalDrawdown || 2500), R.floorAfterSafety || 50100)) + (a.needsConfirm ? " — to confirm" : "")],
+               ["Drawdown room", money(a.balance - (a.lockedFloor ? a.lockedFloor : Math.min((a.peak || R.startBalance) - (R.evalDrawdown || 2500), R.floorAfterSafety || 50100)))]] };
       }
 
       function lucidStats(a) {
@@ -1676,6 +1730,10 @@
             if (!state.lucidDashboardConfirmed) {
               trueUpLucidAccounts(state.accounts);
               state.lucidDashboardConfirmed = true;
+            }
+            if (!state.apexDashboardConfirmed) {
+              trueUpApexAccounts(state.accounts);
+              state.apexDashboardConfirmed = true;
             }
             save(); render(); toast("Backup imported");
           } catch (err) { toast("That file could not be imported"); }
