@@ -1186,7 +1186,8 @@
         var qualifying = funded.filter(function (a) { return fundedStats(a).qualifies; }).length;
         $("stats").innerHTML =
           stat(funded.length, "Funded accounts") + stat(evals.length, "Evaluations") +
-          stat(money(totalPortfolio), "Total Portfolio") + stat(money(totalFundedBal), "Total Funded Balance") + stat(money(totalEvalBal), "Total Eval Balance") + stat(money(banked.totalKeep), "Banked to $2.5M goal") +
+          stat(money(totalFundedBal), "Total Funded Balance") + stat(money(totalEvalBal), "Total Eval Balance") +
+          stat(money(banked.totalKeep), "Banked to $2.5M goal") + stat(money(totalPortfolio), "Total Portfolio") +
           '<div class="stat hot"><div class="num">' + qualifying + '</div><div class="lbl">Qualifying now</div></div>';
         renderLadder();
         /* Only render firm sections that have active accounts, plus Apex always (rebuild home) */
