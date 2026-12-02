@@ -1179,12 +1179,14 @@
           hs.textContent = "Rebuild — " + state.accounts.length + " trading accounts (" + evals.length + " evaluations + " + funded.length + " funded) · " +
             (state.accounts.length - laneCount) + " fleet + " + laneCount + " test lane · Goal $2.5M owned capital";
         }
-        var totalBal = funded.reduce(function (s, a) { return s + a.balance; }, 0);
+        var totalFundedBal = funded.reduce(function (s, a) { return s + a.balance; }, 0);
+        var totalEvalBal = evals.reduce(function (s, a) { return s + a.balance; }, 0);
+        var totalPortfolio = totalFundedBal + totalEvalBal;
         var banked = totalBankedAll();
         var qualifying = funded.filter(function (a) { return fundedStats(a).qualifies; }).length;
         $("stats").innerHTML =
           stat(funded.length, "Funded accounts") + stat(evals.length, "Evaluations") +
-          stat(money(totalBal), "Total funded balances") + stat(money(banked.totalKeep), "Banked to $2.5M goal") +
+          stat(money(totalPortfolio), "Total Portfolio") + stat(money(totalFundedBal), "Total Funded Balance") + stat(money(totalEvalBal), "Total Eval Balance") + stat(money(banked.totalKeep), "Banked to $2.5M goal") +
           '<div class="stat hot"><div class="num">' + qualifying + '</div><div class="lbl">Qualifying now</div></div>';
         renderLadder();
         /* Only render firm sections that have active accounts, plus Apex always (rebuild home) */
