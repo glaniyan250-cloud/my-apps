@@ -218,7 +218,7 @@
       <div class="summary-inner">
         <div>
           <h1>Prop Payout Tracker</h1>
-          <div class="sub">Rebuild — 5 × Apex Legacy 50K · Goal $2.5M owned capital</div>
+          <div class="sub">Rebuild — 5 × Apex Legacy 50K + 3 × FTMO Pro 50K · Goal $2.5M owned capital</div>
         </div>
         <div class="stats" id="stats"></div>
       </div>
@@ -264,14 +264,16 @@
     <script>
       "use strict";
       var STORE_KEY = "propPayoutTracker.v4";
-      var DATA_VERSION = 4;
+      var DATA_VERSION = 5;
       var GOAL = 2500000;
       var BANKED_SEED = 0;
 
       var FIRMS = [
         { key: "apex",     name: "Apex Trader Funding", program: "Legacy 50K Tradovate" },
         { key: "lucid",    name: "Lucid Trading",       program: "LucidPro 50K · EOD Drawdown" },
-        { key: "tradeify", name: "Tradeify",            program: "Select Flex Funded 50K · Tradovate" }
+        { key: "tradeify", name: "Tradeify",            program: "Select Flex Funded 50K · Tradovate" },
+        { key: "ftmo_growth", name: "FTMO Futures",     program: "Growth 50K · EOD Trailing" },
+        { key: "ftmo_pro",    name: "FTMO Futures",     program: "Pro 50K · EOD Trailing" }
       ];
       function firmOf(key){ for (var i=0;i<FIRMS.length;i++) if (FIRMS[i].key===key) return FIRMS[i]; return FIRMS[0]; }
 
@@ -296,6 +298,19 @@
           profitSharePct: 50, maxPayout: 2500, minPayout: 250, splitPct: 90,
           maxDrawdown: 2000, lockBalance: 52100, lockFloor: 50100,
           evalTarget: 53000, evalDrawdown: 2000, evalFloorLock: 50100
+        },
+        ftmo_growth: {
+          startBalance: 50000, splitPct: 90, minPayout: 20, maxPayout: 2500,
+          qualifyingDaysNeeded: 4, qualifyingDayMin: 150, withdrawPct: 50,
+          fundedDrawdown: 2000, evalDailyLossLimit: 0, fundedDailyLossLimit: 1000, fundedDailyLossHard: 0,
+          evalTarget: 53000, evalDrawdown: 2000, evalFloorLock: 50000, evalMinDays: 3, evalConsistencyPct: 40
+        },
+        ftmo_pro: {
+          startBalance: 50000, splitPct: 90, minPayout: 20, maxPayout: 5000,
+          qualifyingDaysNeeded: 5, qualifyingDayMin: 200, withdrawPct: 100,
+          fundedDrawdown: 3000, evalDailyLossLimit: 1000, fundedDailyLossLimit: 1000, fundedDailyLossHard: 1,
+          evalTarget: 53000, evalDrawdown: 3000, evalFloorLock: 50000, evalMinDays: 2, evalConsistencyPct: 50,
+          monthlyCost: 139
         }
       };
 
@@ -318,17 +333,34 @@
         maxDrawdown: "Max drawdown, EOD trailing ($)", lockBalance: "Drawdown locks when balance reaches ($)",
         lockFloor: "Locked drawdown floor ($)",
         evalTarget: "Evaluation target balance ($)", evalDrawdown: "Evaluation trailing drawdown ($)",
-        evalFloorLock: "Evaluation floor lock ($)", evalMinDays: "Evaluation min trading days to pass (0 = 1-day pass promotion, profit target only)"
+        evalFloorLock: "Evaluation floor lock ($)", evalMinDays: "Evaluation min trading days to pass (0 = 1-day pass promotion, profit target only)",
+        evalConsistencyPct: "Evaluation consistency cap — best day max % of total profit",
+        qualifyingDaysNeeded: "Qualifying days needed per payout", qualifyingDayMin: "Qualifying day minimum closed profit ($)",
+        withdrawPct: "Max withdrawable — % of profit above starting balance",
+        fundedDrawdown: "Funded EOD trailing drawdown ($)",
+        evalDailyLossLimit: "Evaluation daily loss limit ($) — 0 = none",
+        fundedDailyLossLimit: "Funded daily loss limit ($)",
+        fundedDailyLossHard: "Funded daily loss is hard breach? (1 = terminates account, 0 = soft pause)",
+        monthlyCost: "Monthly subscription while evaluating ($)"
       };
 
       function acct(id, firm, stage, balance, peak, extra) {
         var a = { id: id, firm: firm, stage: stage, balance: balance, peak: peak,
-          payouts: [], days: [], daysTraded: 0, cycleStart: 50000, seedBiggest: 0, winBase: 0 };
+          payouts: [], days: [], daysTraded: 0, cycleStart: 50000, seedBiggest: 0, winBase: 0,
+          eodPeak: Math.max(50000, balance), failed: false, failReason: "", failDate: "" };
         if (extra) for (var k in extra) a[k] = extra[k];
         return a;
       }
 
       var REAL_APEX_IDS = ["APEX-308175-77", "APEX-308175-78", "APEX-308175-79", "APEX-308175-80", "APEX-308175-81"];
+      var REAL_FTMO_IDS = ["FTMO817364", "FTMO343742", "FTMO603122"];
+      function ftmoSeedAccount(id) {
+        var a = acct(id, "ftmo_pro", "eval", 50000, 50000, { daysTraded: 0 });
+        a.purchaseNote = "Purchased Dec 1, 2026 · Ongoing · Pro 50K · Tradovate";
+        a.purchaseDate = "2026-12-01";
+        a.pendingNumber = false;
+        return a;
+      }
       function seedAccounts() {
         var list = [];
         REAL_APEX_IDS.forEach(function (id) {
@@ -339,13 +371,14 @@
           a.pendingNumber = false;
           list.push(a);
         });
+        REAL_FTMO_IDS.forEach(function (id) { list.push(ftmoSeedAccount(id)); });
         return list;
       }
 
       function defaultState() {
         var rules = {};
         FIRMS.forEach(function (f) { rules[f.key] = Object.assign({}, DEFAULT_RULES[f.key]); });
-        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), bankedSeed: BANKED_SEED, goal: GOAL, oneDayPassMigrated: true };
+        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), bankedSeed: BANKED_SEED, goal: GOAL, oneDayPassMigrated: true, ftmoSeeded: true };
       }
 
       function loadState() {
@@ -353,7 +386,8 @@
           var raw = localStorage.getItem(STORE_KEY);
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && parsed.dataVersion === DATA_VERSION && Array.isArray(parsed.accounts) && parsed.rulesByFirm) {
+            if (parsed && (parsed.dataVersion === DATA_VERSION || parsed.dataVersion === 4) && Array.isArray(parsed.accounts) && parsed.rulesByFirm) {
+              parsed.dataVersion = DATA_VERSION;
               FIRMS.forEach(function (f) {
                 parsed.rulesByFirm[f.key] = Object.assign({}, DEFAULT_RULES[f.key], parsed.rulesByFirm[f.key] || {});
               });
@@ -376,6 +410,10 @@
                 if (a.seedBiggest === undefined) a.seedBiggest = 0;
                 if (a.winBase === undefined) a.winBase = 0;
                 if (a.daysTraded === undefined) a.daysTraded = 0;
+                if (a.eodPeak === undefined) a.eodPeak = Math.max(parsed.rulesByFirm[a.firm].startBalance, a.balance || 0);
+                if (a.failed === undefined) a.failed = false;
+                if (a.failReason === undefined) a.failReason = "";
+                if (a.failDate === undefined) a.failDate = "";
               });
               /* Migrate placeholder rebuild evals to the real purchased accounts — Dec 1, 2026 */
               (function migrateRealAccounts() {
@@ -400,6 +438,16 @@
                   }
                 });
               })();
+              /* Seed the three FTMO Futures Pro 50K evals bought Dec 1, 2026 — one-time migration so
+                 existing saved fleets gain them alongside the five Apex evals; the flag means a later
+                 removal by the owner is respected and they are never re-added. */
+              if (!parsed.ftmoSeeded) {
+                REAL_FTMO_IDS.forEach(function (id) {
+                  var exists = parsed.accounts.some(function (x) { return x.id === id; });
+                  if (!exists) parsed.accounts.push(ftmoSeedAccount(id));
+                });
+                parsed.ftmoSeeded = true;
+              }
               return parsed;
             }
           }
@@ -494,6 +542,16 @@
         var btn = $(btnId); if (inp && btn) syncSignBtn(inp, btn);
       }
       function rules(a) { return state.rulesByFirm[a.firm] || state.rulesByFirm.apex; }
+      function isFTMO(a) { return a && (a.firm === "ftmo_growth" || a.firm === "ftmo_pro"); }
+      function ftmoFloor(a) {
+        var R = rules(a);
+        var dd = a.stage === "eval" ? R.evalDrawdown : (R.fundedDrawdown || R.evalDrawdown);
+        var peakEod = (a.eodPeak !== undefined && a.eodPeak !== null) ? a.eodPeak : Math.max(R.startBalance, a.balance || 0);
+        var f = peakEod - dd;
+        var lock = R.evalFloorLock || R.startBalance;
+        if (f > lock) f = lock;
+        return f;
+      }
       function biggestDay(a) {
         var b = a.seedBiggest || 0;
         (a.days || []).forEach(function (d) { if (d.pnl > b) b = d.pnl; });
@@ -656,14 +714,72 @@
                ["Drawdown floor (EOD)", money(floor)]] };
       }
 
+      function ftmoStats(a) {
+        var R = rules(a);
+        var payoutCount = a.payouts.length, paid = totalPaid(a);
+        var floor = ftmoFloor(a);
+        var profitAboveStart = a.balance - R.startBalance;
+        var loggedQual = 0;
+        (a.days || []).forEach(function (d) { if (d.pnl >= R.qualifyingDayMin) loggedQual++; });
+        var qualDays = (a.winBase || 0) + loggedQual;
+        var withdrawableRaw = profitAboveStart > 0 ? profitAboveStart * (R.withdrawPct / 100) : 0;
+        var available = Math.max(0, Math.min(withdrawableRaw, R.maxPayout));
+        if (a.failed) available = 0;
+        var big = biggestDay(a);
+        var checks = [
+          { pass: !a.failed,
+            label: a.failed ? "Account terminated — " + (a.failReason || "rule breached") : "Account active — EOD floor " + money(floor) + " not breached" + (R.fundedDailyLossHard ? "" : " · soft daily loss pauses the day only"),
+            detail: a.failed ? (a.failDate ? "Failed on " + a.failDate : "") : "Floor trails end-of-day highs only; intraday give-backs do not raise it" },
+          { pass: qualDays >= R.qualifyingDaysNeeded,
+            label: "Qualifying days (" + money(R.qualifyingDayMin, 0) + "+ closed profit): " + qualDays + " / " + R.qualifyingDaysNeeded + " since last payout",
+            detail: qualDays >= R.qualifyingDaysNeeded ? "" : (R.qualifyingDaysNeeded - qualDays) + " more qualifying day(s) needed" },
+          { pass: profitAboveStart > 0 && available >= R.minPayout,
+            label: "Payout available: " + money(available) + " (" + R.withdrawPct + "% of " + money(Math.max(0, profitAboveStart)) + " profit above " + money(R.startBalance, 0) + ", cap " + money(R.maxPayout, 0) + ") vs " + money(R.minPayout, 0) + " minimum",
+            detail: profitAboveStart <= 0 ? "Account is at or below its $50,000 start — no profit to withdraw yet" : (available >= R.minPayout ? "" : "Profit above start must reach " + money(R.minPayout / (R.withdrawPct / 100)) + " to free the minimum payout") },
+          { pass: a.balance > floor,
+            label: "Balance " + money(a.balance) + " vs EOD trailing floor " + money(floor) + " (locks at " + money(R.evalFloorLock, 0) + ")",
+            detail: a.balance > floor ? money(a.balance - floor) + " cushion above the floor" : "Balance is at or below the floor" }
+        ];
+        var qual = !a.failed && checks.every(function (c) { return c.pass; });
+        var prog = progressFromItems([
+          { label: "Qualifying days", ratio: clampRatio(qualDays / R.qualifyingDaysNeeded), detail: qualDays + " / " + R.qualifyingDaysNeeded + " days at " + money(R.qualifyingDayMin, 0) + "+" },
+          { label: "Payout available", ratio: clampRatio(available / R.minPayout), detail: profitAboveStart <= 0 ? "no profit above the $50,000 start yet" : money(available) + " of " + money(R.minPayout, 0) + " minimum available" },
+          { label: "Account active", ratio: a.failed ? 0 : 1, detail: a.failed ? (a.failReason || "terminated") : "" }
+        ], qual);
+        return { checks: checks, qualifies: qual, progress: prog.pct, binding: prog.binding, bindingDetail: prog.bindingDetail,
+          available: available, payoutCount: payoutCount, paid: paid, splitNow: R.splitPct,
+          kv: [["Payouts taken", payoutCount], ["Total paid out", money(paid)], ["Split", R.splitPct + "% to you"],
+               ["Qualifying days", qualDays + " / " + R.qualifyingDaysNeeded], ["Profit above start", money(profitAboveStart)],
+               ["Drawdown floor (EOD)", money(floor)], ["Highest EOD balance", money(a.eodPeak !== undefined ? a.eodPeak : a.balance)],
+               ["Biggest day (cycle)", money(big)]] };
+      }
+
       function fundedStats(a) {
         if (a.firm === "lucid") return lucidStats(a);
         if (a.firm === "tradeify") return tradeifyStats(a);
+        if (isFTMO(a)) return ftmoStats(a);
         return apexStats(a);
       }
 
       function evalStats(a) {
         var R = rules(a);
+        if (isFTMO(a)) {
+          var fFloor = ftmoFloor(a);
+          var fMinDays = R.evalMinDays || 0;
+          var fDaysOk = (a.daysTraded || 0) >= fMinDays;
+          var fBalOk = a.balance >= R.evalTarget;
+          var fTotalProfit = a.balance - R.startBalance;
+          var fBig = biggestDay(a);
+          var fConsPct = null, fConsPass = true;
+          if (fBig <= 0) { fConsPct = 0; fConsPass = true; }
+          else if (fTotalProfit <= 0) { fConsPct = Infinity; fConsPass = false; }
+          else { fConsPct = (fBig / fTotalProfit) * 100; fConsPass = fConsPct <= R.evalConsistencyPct + 0.01; }
+          return { needed: Math.max(0, R.evalTarget - a.balance), floor: fFloor,
+            cushion: a.balance - fFloor, minDays: fMinDays, daysOk: fDaysOk, balOk: fBalOk,
+            progress: Math.max(0, Math.min(100, ((a.balance - R.startBalance) / (R.evalTarget - R.startBalance)) * 100)),
+            passed: !a.failed && fBalOk && fDaysOk && fConsPass,
+            consPct: fConsPct, consPass: fConsPass, consCap: R.evalConsistencyPct, big: fBig, totalProfit: fTotalProfit, failed: !!a.failed };
+        }
         var floor = Math.min(a.peak - R.evalDrawdown, R.evalFloorLock);
         if (a.firm !== "apex") floor = Math.max(R.startBalance - R.evalDrawdown, Math.min(a.peak - R.evalDrawdown, R.evalFloorLock));
         var minDays = R.evalMinDays || 0;
@@ -694,6 +810,26 @@
           ["Split", "<b>" + R.splitPct + "/" + (100 - R.splitPct) + "</b> on all payouts"],
           ["Risk lines", "Daily loss limit " + money(R.dailyLossLimit, 0) + " · max loss " + money(R.maxLoss, 0) + " EOD trailing"]
         ];
+        if (firmKey === "ftmo_growth") return [
+          ["Evaluation", "Target <b>" + money(R.evalTarget) + "</b> (+" + money(R.evalTarget - R.startBalance, 0) + ") · <b>" + money(R.evalDrawdown, 0) + " EOD trailing</b> drawdown — floor starts <b>" + money(R.startBalance - R.evalDrawdown) + "</b>, locks at <b>" + money(R.evalFloorLock) + "</b> · min <b>" + R.evalMinDays + " trading days</b>"],
+          ["Eval consistency", "Best day ≤ <b>" + R.evalConsistencyPct + "%</b> of total profit — a pass gate, not a breach"],
+          ["Daily loss (eval)", "<b>No daily loss limit</b> in evaluation"],
+          ["Funded daily loss", "<b>Soft −$" + money(R.fundedDailyLossLimit, 0).slice(1) + "</b> — positions closed, day paused, not a breach"],
+          ["Payout", "After <b>" + R.qualifyingDaysNeeded + " qualifying days at " + money(R.qualifyingDayMin, 0) + "+</b> · withdraw up to <b>" + R.withdrawPct + "%</b> of profit above " + money(R.startBalance, 0) + " · cap <b>" + money(R.maxPayout, 0) + "</b> · min <b>" + money(R.minPayout, 0) + "</b>"],
+          ["Terms", "<b>" + R.splitPct + "%</b> split · <b>no consistency once funded</b> · no activation fee · funded cap 3 accounts at FTMO"]
+        ];
+        if (firmKey === "ftmo_pro") {
+          var proEvalCount = state.accounts.filter(function (x) { return x.firm === "ftmo_pro" && x.stage === "eval" && !x.failed; }).length;
+          return [
+          ["Subscription", "<b>" + money(R.monthlyCost || 139, 0) + "/month</b> per account while evaluating" + (proEvalCount ? " — <b>" + money((R.monthlyCost || 139) * proEvalCount, 0) + "/month</b> across " + proEvalCount + " evaluating account" + (proEvalCount === 1 ? "" : "s") : "") + " · stops on pass · no activation fee"],
+          ["Evaluation", "Target <b>" + money(R.evalTarget) + "</b> (+" + money(R.evalTarget - R.startBalance, 0) + ") · <b>" + money(R.evalDrawdown, 0) + " EOD trailing</b> drawdown — floor starts <b>" + money(R.startBalance - R.evalDrawdown) + "</b>, locks at <b>" + money(R.evalFloorLock) + "</b> · min <b>" + R.evalMinDays + " trading days</b>"],
+          ["Eval consistency", "Best day ≤ <b>" + R.evalConsistencyPct + "%</b> of total profit — a pass gate, not a breach"],
+          ["Daily loss", "<b>Hard " + money(R.evalDailyLossLimit, 0) + "</b> — reaching it fails the evaluation and terminates a funded account"],
+          ["Payout", "After <b>" + R.qualifyingDaysNeeded + " qualifying days at " + money(R.qualifyingDayMin, 0) + "+</b> · withdraw up to <b>" + R.withdrawPct + "%</b> of profit · cap <b>" + money(R.maxPayout, 0) + "</b> · min <b>" + money(R.minPayout, 0) + "</b>"],
+          ["Funded daily loss", "<b>Hard −$" + money(R.fundedDailyLossLimit, 0).slice(1) + "</b> — terminates the funded account"],
+          ["Terms", "<b>" + R.splitPct + "%</b> split · <b>no consistency once funded</b> · no activation fee · funded cap 3 accounts at FTMO"]
+          ];
+        }
         return [
           ["Winning days", "Payout every <b>" + R.winningDaysNeeded + " winning days</b> — a winning day is <b>" + money(R.winningDayMin, 0) + "+</b> profit"],
           ["Payout size", "<b>" + R.profitSharePct + "% of total profit</b>, capped at <b>" + money(R.maxPayout, 0) + "</b> · min <b>" + money(R.minPayout, 0) + "</b>"],
@@ -741,9 +877,9 @@
         var goal = state.goal || GOAL;
         var pct = Math.min(100, (banked.totalKeep/goal)*100);
         var steps = [
-          { n: 5, t: "Start", d: "5 × Legacy 50K evals" },
+          { n: 5, t: "Start", d: "5 Apex + 3 FTMO Pro evals" },
           { n: 20, t: "Apex cap", d: "20 PAs — max at Apex" },
-          { n: 30, t: "Core", d: "30-account core" },
+          { n: 33, t: "Core", d: "Apex 20 + Lucid 5 + Tradeify 5 + FTMO 3" },
           { n: 125, t: "Goal fleet", d: "125 accounts" }
         ];
         var stepsHtml = steps.map(function(s, idx){
@@ -754,7 +890,7 @@
           var arrow = idx < steps.length-1 ? '<span class="ladder-arrow">→</span>' : '';
           return '<div class="ladder-step '+cls+'"><div class="n">'+s.n+'</div><div class="t">'+esc(s.t)+'</div><div class="d">'+esc(s.d)+'</div><div class="d">'+(isDone?"Reached":(isCurrent?"Current stage":"Upcoming"))+'</div></div>' + arrow;
         }).join("");
-        el.innerHTML = '<section class="ladder-panel"><h2>Rebuild ladder</h2><p class="sub">Pairs and batches funded from payouts. You hold <b>'+paCount+' funded</b> + <b>'+(activeCount-paCount)+' in evaluation</b> ('+activeCount+' active total). Next milestone: '+(paCount<5?"pass the first 5 evals → first PAs":paCount<20?"fill to 20 PAs (Apex cap)":paCount<30?"build the 30-account core":"grow to 125")+'.</p>' +
+        el.innerHTML = '<section class="ladder-panel"><h2>Rebuild ladder</h2><p class="sub">Pairs and batches funded from payouts. You hold <b>'+paCount+' funded</b> + <b>'+(activeCount-paCount)+' in evaluation</b> ('+activeCount+' active total). Next milestone: '+(paCount<5?"pass the first 5 evals → first PAs":paCount<20?"fill to 20 PAs (Apex cap)":paCount<33?"build the 33-account core (Apex 20 + Lucid 5 + Tradeify 5 + FTMO Futures 3)":"grow to 125")+'.</p>' +
           '<div class="ladder-steps">'+stepsHtml+'</div>' +
           '<div class="alloc-grid">' +
             '<div class="alloc-box"><div class="lbl">Banked toward $2.5M goal</div><div class="val">'+money(banked.totalKeep)+'</div><div class="note">Fresh start Dec 1, 2026 — builds from the new fleet\'s payouts only. '+money(banked.keepActive)+' kept from rebuild payouts so far.</div></div>' +
@@ -785,8 +921,8 @@
           var progLabel = f.key==="apex" ? "Legacy 50K Tradovate — Rebuild" : f.program;
           html += '<div class="firm-head"><h2>' + esc(f.name) + '</h2><span class="prog">' + esc(progLabel) + '</span>' +
             '<span class="count">' + fFunded.length + " funded · " + fEvals.length + " evaluations" + (fQual ? " · " + fQual + " qualifying" : "") + "</span></div>";
-          html += '<section class="rules-panel"><div class="rp-top"><b>Payout rules — Legacy 50K</b>' +
-            '<button class="btn small" data-action="firmday" data-firm="' + f.key + '">Log day for all ' + esc(f.name.split(" ")[0]) + '</button>' +
+          html += '<section class="rules-panel"><div class="rp-top"><b>Payout rules — ' + esc(f.program) + '</b>' +
+            '<button class="btn small" data-action="firmday" data-firm="' + f.key + '">Log day for all ' + esc(f.key === "ftmo_growth" ? "FTMO Growth" : f.key === "ftmo_pro" ? "FTMO Pro" : f.name.split(" ")[0]) + '</button>' +
             '<button class="btn ghost small" data-action="rules" data-firm="' + f.key + '">Edit rules</button></div>' +
             '<div class="rules-grid">' + rulesSummary(f.key).map(function (r) {
               return "<div><b>" + esc(r[0]) + ":</b> " + r[1] + "</div>";
@@ -800,7 +936,7 @@
             html += "</div>";
           }
 
-          html += '<h3 class="sub-head">Evaluation pipeline — purchased Dec 1, 2026 · Active · renews Jan 1, 2027</h3>';
+          html += '<h3 class="sub-head">' + (f.key === "apex" ? "Evaluation pipeline — purchased Dec 1, 2026 · Active · renews Jan 1, 2027" : "Evaluation pipeline") + '</h3>';
           if (!fEvals.length) html += '<div class="empty">No evaluation accounts for this firm.</div>';
           else {
             html += '<div class="eval-list">';
@@ -827,7 +963,9 @@
             ? '<div class="pp-binding">All criteria met — qualifies for payout</div>'
             : '<div class="pp-binding">Furthest to go: <b>' + esc(s.binding || "—") + '</b>' + (s.bindingDetail ? " — " + esc(s.bindingDetail) : "") + "</div>") +
           "</div>";
-        var badge = s.qualifies
+        var badge = a.failed
+          ? '<div class="badge" style="background:var(--red-bg);color:var(--red);border:1px solid var(--red);">TERMINATED — ' + esc(a.failReason || "Rule breached") + '</div>'
+          : s.qualifies
           ? '<div class="badge ok">QUALIFIES FOR PAYOUT — up to ' + money(s.available) + " (you keep " + money(s.available * s.splitNow / 100) + " at " + s.splitNow + "%)</div>"
           : '<div class="badge no">Not yet — payout #' + (s.payoutCount + 1) + " · up to " + money(s.available) + " available so far</div>";
         var checks = s.checks.map(function (c) {
@@ -868,6 +1006,33 @@
       function evalRow(a) {
         var s = evalStats(a);
         var R = rules(a);
+        if (isFTMO(a)) {
+          var fepct = s.passed ? 100 : Math.floor(s.progress);
+          if (!s.passed && fepct >= 100) fepct = 99;
+          if (fepct < 0) fepct = 0;
+          var fStatus = a.purchaseNote ? a.purchaseNote : "Evaluation · Active";
+          var consLabel = s.big <= 0 ? "—" : (s.consPct === Infinity ? "—" : s.consPct.toFixed(1) + "%");
+          var targetTxt = a.failed ? "Failed" : s.passed ? "Passed" : (!s.balOk ? money(s.needed) + " to target" : (!s.daysOk ? "Target hit — needs " + (s.minDays - (a.daysTraded || 0)) + " more day(s)" : (!s.consPass ? "Target hit — consistency gate blocks pass" : "Passed")));
+          return '<div class="eval-row"><span class="id">' + esc(a.id) + '<span style="display:block;font-weight:400;font-size:.82rem;color:var(--ink-soft);">' + esc(fStatus) + '</span>' +
+            (a.failed ? '<span style="display:inline-block;margin-top:5px;background:var(--red-bg);color:var(--red);border:1px solid var(--red);border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">Failed</span>'
+                      : '<span style="display:inline-block;margin-top:5px;background:var(--green-bg);color:var(--green);border:1px solid var(--green);border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">Active</span>') + '</span>' +
+            '<span class="fig">Balance <b>' + money(a.balance) + "</b></span>" +
+            '<span class="fig">To target (+' + money(R.evalTarget - R.startBalance, 0) + ') <b class="' + (s.passed ? "good" : a.failed ? "warn" : "") + '">' + esc(targetTxt) + "</b>" + (a.failed && a.failReason ? '<span style="display:block;font-size:.78rem;color:var(--red);">' + esc(a.failReason) + "</span>" : "") + "</span>" +
+            '<span class="fig">Floor (EOD trailing) <b>' + money(s.floor) + '</b><span style="display:block;font-size:.78rem;">Cushion <b class="' + (s.cushion < 500 ? "warn" : "") + '">' + money(s.cushion) + "</b> · locks at " + money(R.evalFloorLock, 0) + "</span></span>" +
+            '<span class="fig">Best-day consistency <b class="' + (s.consPass ? "good" : "warn") + '">' + consLabel + '</b><span style="display:block;font-size:.78rem;">Cap ' + R.evalConsistencyPct + "% of total profit · best day " + money(s.big) + "</span></span>" +
+            '<span class="fig">Days traded <b>' + (a.daysTraded || 0) + " / " + s.minDays + " min</b></span>" +
+            (R.monthlyCost ? '<span class="fig">Subscription <b>' + money(R.monthlyCost, 0) + '/mo</b><span style="display:block;font-size:.78rem;">While evaluating — stops on pass</span></span>' : "") +
+            '<div class="eval-progress payout-progress' + (s.passed ? " done" : "") + '" style="background:transparent;border:none;padding:0;">' +
+              '<div class="pp-top"><span class="pp-label">To ' + money(R.evalTarget, 0) + ' target</span><span class="pp-pct">' + fepct + '%</span></div>' +
+              '<div class="pp-bar" role="progressbar" aria-valuenow="' + fepct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to evaluation target for ' + esc(a.id) + '"><div class="pp-fill" style="width:' + fepct + '%"></div></div>' +
+            "</div>" +
+            '<span class="actions">' +
+              '<button class="btn ghost small" data-action="editid" data-id="' + esc(a.id) + '">Edit number</button>' +
+              '<button class="btn small" data-action="editbal" data-id="' + esc(a.id) + '">Update</button>' +
+              '<button class="btn gold small" data-action="promote" data-id="' + esc(a.id) + '"' + (a.failed ? " disabled" : "") + '>Passed → Funded</button>' +
+              '<button class="btn danger small" data-action="remove" data-id="' + esc(a.id) + '">Remove</button>' +
+            "</span></div>";
+        }
         var epct = s.passed ? 100 : Math.floor(s.progress);
         if (!s.passed && epct >= 100) epct = 99;
         var statusLine = a.pendingNumber ? "Evaluation · Purchase in progress Dec 1, 2026 — number pending" : "Evaluation · Active";
@@ -913,9 +1078,9 @@
 
       /* ---------------- dialogs ---------------- */
       function addAccountDialog() {
-        openModal("<h3>Add account</h3><p class='hint'>One account. For a bulk buy, use Bulk add instead.</p>" +
+        openModal("<h3>Add account</h3><p class='hint'>One account. Choose the account type — Apex Legacy 50K, FTMO Futures Growth 50K, or FTMO Futures Pro 50K. For a bulk buy, use Bulk add instead.</p>" +
           '<div class="report" id="mReport"></div>' +
-          '<div class="field"><label>Firm / program</label><select id="mFirm">' + firmOptions("apex") + "</select></div>" +
+          '<div class="field"><label>Account type — Firm / program</label><select id="mFirm">' + firmOptions("apex") + "</select></div>" +
           '<div class="field"><label>Stage</label><select id="mStage"><option value="funded">Funded</option><option value="eval">Evaluation</option></select></div>' +
           '<div class="field"><label>Account ID</label><input id="mId" type="text" autocomplete="off" /></div>' +
           '<div class="form-grid"><div class="field"><label>Current balance ($)</label><input id="mBal" type="number" step="0.01" value="50000" /></div>' +
@@ -993,16 +1158,35 @@
       }
 
       function applyDayToAccount(a, date, pnl) {
+        if (a.failed) return;
+        var dstr = date || todayStr();
+        var floorBefore = isFTMO(a) ? ftmoFloor(a) : null;
         a.days = a.days || [];
-        a.days.push({ date: date || todayStr(), pnl: pnl });
+        a.days.push({ date: dstr, pnl: pnl });
         a.balance = Math.round((a.balance + pnl) * 100) / 100;
         if (a.balance > a.peak) a.peak = a.balance;
         if (a.stage === "eval") a.daysTraded = (a.daysTraded || 0) + 1;
+        if (isFTMO(a)) {
+          var R = rules(a);
+          var failReason = null;
+          if (a.stage === "eval") {
+            if (R.evalDailyLossLimit > 0 && pnl <= -R.evalDailyLossLimit) failReason = "Hard daily loss limit hit (" + (pnl < 0 ? "−" + money(-pnl) : money(pnl)) + " on " + dstr + ") — evaluation failed";
+          } else {
+            if (R.fundedDailyLossHard && R.fundedDailyLossLimit > 0 && pnl <= -R.fundedDailyLossLimit) failReason = "Hard daily loss limit hit (" + (pnl < 0 ? "−" + money(-pnl) : money(pnl)) + " on " + dstr + ") — funded account terminated";
+          }
+          if (!failReason && floorBefore !== null && a.balance <= floorBefore) failReason = "Balance " + money(a.balance) + " hit the EOD trailing floor " + money(floorBefore) + " — account breached";
+          if (failReason) { a.failed = true; a.failReason = failReason; a.failDate = dstr; }
+          else {
+            if (a.eodPeak === undefined || a.eodPeak === null) a.eodPeak = R.startBalance;
+            if (a.balance > a.eodPeak) a.eodPeak = a.balance;
+          }
+        }
       }
 
       function applyFleetDay(date, pnlByFirm, firmKeys) {
         var count = 0;
         state.accounts.forEach(function (a) {
+          if (a.failed) return;
           if (firmKeys.indexOf(a.firm) === -1) return;
           var pnl = pnlByFirm[a.firm];
           if (pnl === null || pnl === undefined || isNaN(pnl)) return;
@@ -1014,7 +1198,7 @@
 
       function firmDayDialog(firmKey) {
         var f = firmOf(firmKey);
-        var list = state.accounts.filter(function (a) { return a.firm === firmKey; });
+        var list = state.accounts.filter(function (a) { return a.firm === firmKey && !a.failed; });
         var fundedN = list.filter(function (a) { return a.stage === "funded"; }).length;
         var evalN = list.length - fundedN;
         openModal("<h3>Log day for all " + esc(f.name) + " accounts</h3><p class='hint'>Copy trade: this one amount posts to <b>all " + list.length + " " + esc(f.name) + " accounts</b> (" + fundedN + " funded" + (evalN ? " + " + evalN + " evaluations" : "") + ") — balances, peaks, day counts and checklists all update together. For a single account that differed, use “Correct single day” on its card instead.</p>" +
@@ -1056,7 +1240,14 @@
         if (a.firm === "tradeify" && a.stage === "funded") {
           extra = '<div class="field"><label>Winning days already banked this cycle (starting count)</label><input id="mWin" type="number" step="1" value="' + (a.winBase || 0) + '" /><div class="sub-hint">Dashboard showed 3 of 5 at setup. Logged winning days add on top of this.</div></div>';
         }
-        if (a.stage === "eval") {
+        if (isFTMO(a) && a.stage === "funded") {
+          extra = '<div class="form-grid"><div class="field"><label>Qualifying days already banked since last payout</label><input id="mWin" type="number" step="1" value="' + (a.winBase || 0) + '" /><div class="sub-hint">Logged qualifying days add on top of this.</div></div>' +
+            '<div class="field"><label>Highest end-of-day balance ($)</label><input id="mEodPeak" type="number" step="0.01" value="' + (a.eodPeak !== undefined ? a.eodPeak : a.balance) + '" /><div class="sub-hint">Drives the EOD trailing floor — intraday peaks do not count.</div></div></div>';
+        }
+        if (a.stage === "eval" && isFTMO(a)) {
+          extra = '<div class="form-grid"><div class="field"><label>Days traded so far</label><input id="mDays" type="number" step="1" value="' + (a.daysTraded || 0) + '" /></div>' +
+            '<div class="field"><label>Highest end-of-day balance ($)</label><input id="mEodPeak" type="number" step="0.01" value="' + (a.eodPeak !== undefined ? a.eodPeak : a.balance) + '" /><div class="sub-hint">Drives the EOD trailing floor — intraday peaks do not count.</div></div></div>';
+        } else if (a.stage === "eval") {
           extra = '<div class="form-grid"><div class="field"><label>Days traded so far</label><input id="mDays" type="number" step="1" value="' + (a.daysTraded || 0) + '" /></div>' +
             '<div class="field"><label>Renewal date</label><input id="mRenewal" type="date" value="' + esc(a.renewalDate || "2027-01-01") + '" /><div class="sub-hint">Monthly billing deadline — Jan 1, 2027 for this batch.</div></div></div>';
         }
@@ -1073,6 +1264,8 @@
           if (!isNaN(peak)) a.peak = peak; else if (bal > a.peak) a.peak = bal;
           var w = $("mWin"); if (w) { var wv = parseInt(w.value, 10); if (!isNaN(wv)) a.winBase = wv; }
           var d = $("mDays"); if (d) { var dv = parseInt(d.value, 10); if (!isNaN(dv)) a.daysTraded = dv; }
+          var ep = $("mEodPeak"); if (ep) { var epv = parseFloat(ep.value); if (!isNaN(epv)) a.eodPeak = epv; }
+          else if (isFTMO(a) && bal > (a.eodPeak || 0)) a.eodPeak = bal;
           var rn = $("mRenewal"); if (rn && rn.value) a.renewalDate = rn.value;
           save(); render(); closeModal(); toast("Updated " + a.id);
         };
@@ -1187,12 +1380,12 @@
       }
       function updateFleetCount() {
         var el = $("fleetCount"); if (!el) return;
-        var list = state.accounts;
+        var list = state.accounts.filter(function (a) { return !a.failed; });
         var fundedN = list.filter(function (a) { return a.stage === "funded"; }).length;
         var evalN = list.length - fundedN;
         el.textContent = !list.length
-          ? "No accounts in the tracker yet."
-          : "Will post to " + list.length + " account" + (list.length === 1 ? "" : "s") + " — " + fundedN + " funded" + (evalN ? " + " + evalN + " evaluations" : "");
+          ? "No active accounts in the tracker yet."
+          : "Will post to " + list.length + " active account" + (list.length === 1 ? "" : "s") + " — " + fundedN + " funded" + (evalN ? " + " + evalN + " evaluations" : "");
         var btn = $("btnFleetApply"); if (btn) btn.disabled = !list.length;
       }
       function fleetReportMsg(msg, isErr) {
@@ -1213,8 +1406,8 @@
         });
         var applyBtn = $("btnFleetApply");
         if (applyBtn) applyBtn.addEventListener("click", function () {
-          var targets = state.accounts.slice();
-          if (!targets.length) { fleetReportMsg("No accounts in the tracker yet.", true); return; }
+          var targets = state.accounts.filter(function (a) { return !a.failed; });
+          if (!targets.length) { fleetReportMsg("No active accounts in the tracker yet.", true); return; }
           var date = ($("fleetDate") && $("fleetDate").value) || todayStr();
           var masterRaw = $("fleetPnl").value.trim();
           var master = masterRaw === "" ? NaN : parseFloat(masterRaw);
@@ -1277,7 +1470,18 @@
               if (a.seedBiggest === undefined) a.seedBiggest = 0;
               if (a.winBase === undefined) a.winBase = 0;
               if (a.daysTraded === undefined) a.daysTraded = 0;
+              if (a.eodPeak === undefined) a.eodPeak = Math.max(state.rulesByFirm[a.firm].startBalance, a.balance || 0);
+              if (a.failed === undefined) a.failed = false;
+              if (a.failReason === undefined) a.failReason = "";
+              if (a.failDate === undefined) a.failDate = "";
             });
+            if (!state.ftmoSeeded) {
+              REAL_FTMO_IDS.forEach(function (id) {
+                var exists = state.accounts.some(function (x) { return x.id === id; });
+                if (!exists) state.accounts.push(ftmoSeedAccount(id));
+              });
+              state.ftmoSeeded = true;
+            }
             save(); render(); toast("Backup imported");
           } catch (err) { toast("That file could not be imported"); }
         };
