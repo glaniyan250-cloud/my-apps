@@ -1213,12 +1213,46 @@
             html += "</div>";
           }
 
-          html += '<h3 class="sub-head">' + (f.key === "apex" ? "Evaluation pipeline — purchased Dec 1, 2026 · Active · renews Jan 1, 2027" : "Evaluation pipeline") + '</h3>';
-          if (!fEvals.length) html += '<div class="empty">No evaluation accounts for this firm.</div>';
-          else {
-            html += '<div class="eval-list">';
-            fEvals.forEach(function (a) { html += evalRow(a); });
-            html += "</div>";
+          if (f.key === "apex") {
+            if (!fEvals.length) {
+              html += '<h3 class="sub-head">Evaluation pipeline</h3>';
+              html += '<div class="empty">No evaluation accounts for this firm.</div>';
+            } else {
+              var apexNew = [], apexOld = [], apexOther = [];
+              fEvals.forEach(function (a) {
+                var m = String(a.id || "").match(/-(\d+)$/);
+                var num = m ? parseInt(m[1], 10) : null;
+                if (a.purchaseDate === "2026-11-19" || (num !== null && num >= 67 && num <= 76)) apexOld.push(a);
+                else if (a.purchaseDate === "2026-12-01" || (num !== null && num >= 77 && num <= 81)) apexNew.push(a);
+                else apexOther.push(a);
+              });
+              if (apexNew.length) {
+                html += '<h3 class="sub-head">Evaluation pipeline — evals 77–81 · purchased Dec 1, 2026 · renews Jan 1, 2027</h3>';
+                html += '<div class="eval-list">';
+                apexNew.forEach(function (a) { html += evalRow(a); });
+                html += "</div>";
+              }
+              if (apexOld.length) {
+                html += '<h3 class="sub-head">Evaluation pipeline — evals 67–76 · purchased Nov 19, 2026 · renews Dec 19, 2026 at $49.40 — keep-or-cancel pending</h3>';
+                html += '<div class="eval-list">';
+                apexOld.forEach(function (a) { html += evalRow(a); });
+                html += "</div>";
+              }
+              if (apexOther.length) {
+                html += '<h3 class="sub-head">Evaluation pipeline</h3>';
+                html += '<div class="eval-list">';
+                apexOther.forEach(function (a) { html += evalRow(a); });
+                html += "</div>";
+              }
+            }
+          } else {
+            html += '<h3 class="sub-head">Evaluation pipeline</h3>';
+            if (!fEvals.length) html += '<div class="empty">No evaluation accounts for this firm.</div>';
+            else {
+              html += '<div class="eval-list">';
+              fEvals.forEach(function (a) { html += evalRow(a); });
+              html += "</div>";
+            }
           }
         });
         $("firms").innerHTML = html;
