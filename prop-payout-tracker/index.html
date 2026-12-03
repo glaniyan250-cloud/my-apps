@@ -69,6 +69,82 @@
       .fleet-count-line{ color:var(--ink-soft); font-size:.92rem; margin:10px 0 0; }
       .fleet-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
       .fleet-count{ color:var(--ink-soft); font-size:.88rem; }
+      .plan-panel{ background:var(--navy); color:var(--on-navy); border:2px solid var(--gold-bright); border-radius:12px; padding:18px; margin:18px 0 8px; box-shadow:var(--shadow); }
+      .plan-panel h2{ margin:0; font-size:1.3rem; color:var(--on-navy); }
+      .plan-head{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:6px; }
+      .plan-badge{ background:var(--gold-bright); color:#1A2D4F; border-radius:99px; padding:3px 10px; font-size:.76rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+      .plan-intro{ color:#C9D2E4; font-size:.93rem; margin:0 0 14px; max-width:78ch; }
+      .plan-intro b{ color:var(--on-navy); }
+      .plan-steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+      @media (max-width:900px){ .plan-steps{ grid-template-columns:1fr 1fr; } }
+      @media (max-width:560px){ .plan-steps{ grid-template-columns:1fr; } }
+      .plan-step{ border:1px solid var(--gold-bright); border-radius:10px; padding:14px; background:var(--navy-2); }
+      .plan-step .step-no{ font-size:.74rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--gold-bright); }
+      .plan-step h3{ margin:3px 0 5px; font-size:1rem; line-height:1.25; color:var(--on-navy); }
+      .plan-step .step-fig{ font-size:1.3rem; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; color:var(--gold-bright); }
+      .plan-step .step-fig small{ font-size:.82rem; font-weight:600; color:#C9D2E4; }
+      .plan-step p{ font-size:.87rem; color:#C9D2E4; margin:7px 0 0; }
+      .plan-step p b{ color:var(--on-navy); }
+      .plan-timeline{ display:flex; flex-wrap:wrap; gap:8px 0; align-items:stretch; }
+      .plan-mile{ flex:1 1 150px; border-top:3px solid var(--gold-bright); padding:8px 10px 0 0; }
+      .plan-mile .when{ font-size:.74rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--gold-bright); }
+      .plan-mile .what{ font-size:.95rem; font-weight:700; color:var(--on-navy); font-variant-numeric:tabular-nums; }
+      .plan-mile .sub{ font-size:.82rem; color:#C9D2E4; }
+      .plan-note{ font-size:.84rem; color:#C9D2E4; margin:12px 0 0; }
+      .plan-note b{ color:var(--on-navy); }
+      .sprint-panel{ background:var(--surface); border:2px solid var(--gold-bright); border-radius:12px; padding:18px; margin:18px 0 8px; box-shadow:var(--shadow); }
+      .sprint-panel h2{ margin:0; font-size:1.2rem; }
+      .sprint-head{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:6px; }
+      .sprint-badge{ background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber); border-radius:99px; padding:3px 10px; font-size:.76rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+      .sprint-intro{ color:var(--ink-soft); font-size:.92rem; margin:0 0 14px; max-width:76ch; }
+      .sprint-intro b{ color:var(--ink); }
+      .sprint-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+      @media (max-width:900px){ .sprint-grid{ grid-template-columns:1fr 1fr; } }
+      @media (max-width:640px){ .sprint-grid{ grid-template-columns:1fr; } }
+      .sim-table-wrap{ overflow-x:auto; margin-bottom:14px; }
+      .sim-table{ width:100%; border-collapse:collapse; font-size:.88rem; min-width:520px; }
+      .sim-table th{ text-align:left; font-size:.74rem; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); padding:6px 10px; border-bottom:2px solid var(--line); }
+      .sim-table td{ padding:7px 10px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+      .sim-table td.num, .sim-table th.num{ text-align:right; }
+      .sim-table tr.best td{ font-weight:700; }
+      .sprint-opt{ border:1px solid var(--line); border-radius:10px; padding:14px; background:var(--bg); }
+      .sprint-opt.rec{ border-color:var(--gold-bright); background:var(--surface); box-shadow:0 0 0 1px var(--gold-bright); }
+      .sprint-opt .divisor{ font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); }
+      .sprint-opt .risk{ font-size:1.55rem; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; margin:2px 0; }
+      .sprint-opt .risk small{ font-size:.85rem; font-weight:600; color:var(--ink-soft); }
+      .sprint-opt dl{ margin:8px 0 0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:.86rem; }
+      .sprint-opt dt{ color:var(--ink-soft); } .sprint-opt dd{ margin:0; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+      .sprint-opt .rec-tag{ display:inline-block; margin-top:8px; background:var(--navy); color:var(--on-navy); border-radius:99px; padding:2px 9px; font-size:.72rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+      .sprint-rules{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      @media (max-width:640px){ .sprint-rules{ grid-template-columns:1fr; } }
+      .sprint-rule-box{ border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--surface-2); }
+      .sprint-rule-box h3{ margin:0 0 6px; font-size:.92rem; }
+      .sprint-rule-box ul{ margin:0; padding-left:18px; font-size:.88rem; color:var(--ink-soft); }
+      .sprint-rule-box li{ margin-bottom:4px; } .sprint-rule-box li b{ color:var(--ink); }
+      .sprint-note{ font-size:.84rem; color:var(--ink-soft); margin:12px 0 0; }
+      .routes-panel{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; margin:18px 0 8px; box-shadow:var(--shadow); }
+      .routes-panel h2{ margin:0; font-size:1.2rem; }
+      .routes-head{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:6px; }
+      .routes-intro{ color:var(--ink-soft); font-size:.92rem; margin:0 0 14px; max-width:76ch; }
+      .routes-intro b{ color:var(--ink); }
+      .routes-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
+      @media (max-width:640px){ .routes-grid{ grid-template-columns:1fr; } }
+      .route-opt{ border:1px solid var(--line); border-radius:10px; padding:14px; background:var(--bg); display:flex; flex-direction:column; }
+      .route-opt.rec{ border-color:var(--gold-bright); background:var(--surface); box-shadow:0 0 0 1px var(--gold-bright); }
+      .route-opt .route-no{ font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); }
+      .route-opt h3{ margin:2px 0 4px; font-size:1.05rem; line-height:1.25; }
+      .route-opt .route-fig{ font-size:1.45rem; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+      .route-opt .route-fig small{ font-size:.85rem; font-weight:600; color:var(--ink-soft); }
+      .route-opt .route-desc{ font-size:.88rem; color:var(--ink-soft); margin:8px 0 0; }
+      .route-opt .route-desc b{ color:var(--ink); }
+      .route-opt dl{ margin:10px 0 0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:.86rem; }
+      .route-opt dt{ color:var(--ink-soft); } .route-opt dd{ margin:0; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+      .route-opt .rec-tag{ display:inline-block; margin-top:10px; align-self:flex-start; background:var(--navy); color:var(--on-navy); border-radius:99px; padding:2px 9px; font-size:.72rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+      .enablers-box{ border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--surface-2); }
+      .enablers-box h3{ margin:0 0 6px; font-size:.92rem; }
+      .enablers-box ul{ margin:0; padding-left:18px; font-size:.88rem; color:var(--ink-soft); }
+      .enablers-box li{ margin-bottom:4px; } .enablers-box li b{ color:var(--ink); }
+      .routes-note{ font-size:.84rem; color:var(--ink-soft); margin:12px 0 0; }
       .ladder-panel{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; margin:18px 0 8px; box-shadow:var(--shadow); }
       .ladder-panel h2{ margin:0 0 4px; font-size:1.15rem; }
       .ladder-panel .sub{ color:var(--ink-soft); font-size:.9rem; margin:0 0 14px; }
@@ -205,6 +281,46 @@
         opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:80; max-width:92vw; text-align:center; }
       .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
+      .rev-panel{ background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--gold-bright); border-radius:12px; padding:18px; margin:18px 0 6px; box-shadow:var(--shadow); }
+      .rev-head{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:baseline; margin-bottom:4px; }
+      .rev-head h3{ margin:0; font-size:1.12rem; }
+      .rev-def{ color:var(--ink-soft); font-size:.9rem; margin:0 0 6px; max-width:78ch; }
+      .rev-def b{ color:var(--ink); }
+      .rev-note{ color:var(--ink-soft); font-size:.84rem; margin:0 0 14px; }
+      .rev-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:10px; margin-bottom:14px; }
+      .rev-stat{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--bg); }
+      .rev-stat .v{ font-size:1.25rem; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+      .rev-stat .v.pos{ color:var(--green); } .rev-stat .v.neg{ color:var(--red); }
+      .rev-stat .l{ font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); margin-top:2px; }
+      .rev-verdict{ background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:14px; }
+      .rev-list{ display:flex; flex-direction:column; gap:10px; }
+      .rev-entry{ border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--bg); }
+      .rev-entry-top{ display:flex; flex-wrap:wrap; gap:6px 12px; align-items:baseline; margin-bottom:6px; }
+      .rev-entry-top .no{ font-weight:800; color:var(--gold); }
+      .rev-entry-top .date{ font-weight:700; }
+      .rev-entry-top .level{ font-weight:600; }
+      .rev-badge{ margin-left:auto; border-radius:99px; padding:2px 10px; font-size:.74rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+      .rev-badge.win{ background:var(--green-bg); color:var(--green); border:1px solid var(--green); }
+      .rev-badge.loss{ background:var(--red-bg); color:var(--red); border:1px solid var(--red); }
+      .rev-badge.be{ background:var(--surface-2); color:var(--ink-soft); border:1px solid var(--line); }
+      .rev-badge.open{ background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber); }
+      .rev-figs{ display:flex; flex-wrap:wrap; gap:4px 20px; font-size:.88rem; color:var(--ink-soft); }
+      .rev-figs b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+      .rev-figs b.pos{ color:var(--green); } .rev-figs b.neg{ color:var(--red); }
+      .rev-entry .notes{ font-size:.86rem; color:var(--ink-soft); margin-top:6px; }
+      .rev-entry .rev-actions{ margin-top:8px; display:flex; gap:8px; }
+      .rev-empty{ border:1px dashed var(--line); border-radius:10px; padding:16px; text-align:center; color:var(--ink-soft); background:var(--bg); font-size:.9rem; }
+      .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+      .lvl-chip{ appearance:none; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:99px; padding:6px 12px; cursor:pointer; font-size:.86rem; font-weight:600; min-height:2.25rem; }
+      .lvl-chip.sel{ background:var(--navy); color:var(--on-navy); border-color:var(--gold-bright); }
+      .dir-toggle{ display:flex; gap:6px; }
+      .dir-btn{ flex:1 1 0; appearance:none; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:8px; padding:8px 10px; cursor:pointer; font-weight:700; min-height:2.25rem; }
+      .dir-btn.sel-long{ background:var(--green-bg); color:var(--green); border-color:var(--green); }
+      .dir-btn.sel-short{ background:var(--red-bg); color:var(--red); border-color:var(--red); }
+      .check-row{ display:flex; gap:9px; align-items:flex-start; font-size:.9rem; font-weight:600; cursor:pointer; }
+      .check-row input{ width:20px; height:20px; margin:2px 0 0; flex:0 0 auto; accent-color:var(--navy); }
+      .check-row .sub-hint{ font-weight:400; }
+
       footer{ margin-top:44px; color:var(--ink-soft); font-size:.82rem; text-align:center; }
       @media (max-width:640px){
         .stats{ margin-left:0; }
@@ -220,7 +336,7 @@
       <div class="summary-inner">
         <div>
           <h1>Prop Payout Tracker</h1>
-          <div class="sub" id="headerSub">Rebuild — 31 trading accounts (18 evaluations + 13 funded) · 26 fleet + 5 test lane · Goal $2.5M owned capital</div>
+          <div class="sub" id="headerSub">Fresh start — 0 funded accounts · 0 fleet + 0 test lane · Goal $2.5M owned capital</div>
         </div>
         <div class="stats" id="stats"></div>
       </div>
@@ -232,7 +348,7 @@
           <h2 id="fleetTitle">Log Today's Result</h2>
           <span class="fleet-tag">Copy trade — one entry, every account</span>
         </div>
-        <p class="fleet-hint">Copy-trade native: <b>enter the day once here</b> — it posts the same day to every account in the fleet, updating each balance, peak, day count and payout checklist. Test-lane accounts (the Lucid reversal test five) trade separately and are never posted here — log their days on their own cards.</p>
+        <p class="fleet-hint">Copy-trade native: <b>enter the day once here</b> — it posts the same day to every account in the fleet, updating each balance, peak, day count and payout checklist. Test-lane accounts (Lucid accounts marked as test lane) trade separately and are never posted here — log their days on their own cards.</p>
         <div class="report" id="fleetReport"></div>
         <div class="fleet-grid">
           <div class="field"><label for="fleetDate">Date</label><input id="fleetDate" type="date" /></div>
@@ -242,6 +358,187 @@
         <div class="fleet-actions">
           <button class="btn gold" id="btnFleetApply">Confirm</button>
         </div>
+      </section>
+
+      <section class="plan-panel" aria-labelledby="planTitle">
+        <div class="plan-head">
+          <h2 id="planTitle">The Fast &amp; Steady Way</h2>
+          <span class="plan-badge">Decided Dec 3, 2026 · $500 evals / $125 funded at 1:6</span>
+        </div>
+        <p class="plan-intro">One plan that does both: <b>sprint where failure is cheap, protect where failure is expensive</b> — decided Dec 3, 2026: <b>$500 for all fresh Apex evals</b>, accepting that some evals will be lost and some will pass, and <b>$125 at 1:6 once funded</b>. Monte Carlo context (Dec 3, 2026: 20,000 simulated evals per sizing cell; 5,000 per funded cell over 12 months) is kept below — the tranche exit is what makes the $500 sprint work. Detail in the two panels below.</p>
+        <div class="plan-steps">
+          <div class="plan-step">
+            <div class="step-no">Step 1 · Fast — the sprint</div>
+            <h3>Pass evals with the tranche</h3>
+            <div class="step-fig">$500 <small>risk · 1:6 R:R · ÷5 + tranche</small></div>
+            <p><b>Fresh Apex evals only</b>, risk = drawdown ÷ 5 at 1:6, with <b>tranche exits — half off at +15 points</b>. One full win pays <b>$3,000 — the target exactly</b> and passes the eval; five losses fail it. Pass rate <b>~88% with the tranche vs ~44% raw</b> at a 30% win rate in simulation; ~5 trades median to pass.</p>
+          </div>
+          <div class="plan-step">
+            <div class="step-no">Step 2 · Steady — the funded</div>
+            <h3>Protect every pass — at 1:6</h3>
+            <div class="step-fig">$125 <small>risk · 1:6 R:R · $750 wins</small></div>
+            <p>The moment an eval passes, risk drops to <b>$125 at 1:6</b> — wins pay <b>$750</b>. A $750 best day needs cycle profit ≥ <b>$2,500</b> to stay under the 30% consistency rule, so four net wins per cycle keeps you clean. Simulation favoured 1:8 on funded survival, but the decided funded sizing is 1:6.</p>
+          </div>
+          <div class="plan-step">
+            <div class="step-no">Step 3 · Steady — the pipeline</div>
+            <h3>Never let a slot go cold</h3>
+            <div class="step-fig">½ <small>evals ≥ half the funded count</small></div>
+            <p>Evals in flight always run at least <b>half your funded count</b>, so a failure is replaced from stock, not from a standing start. Payouts split <b>2/3 back into scaling, 1/3 personal</b> — the banked timeline below is after that 1/3 personal split. Build cost to 125: <b>~$20–25k, payout-funded after month 2</b>.</p>
+          </div>
+          <div class="plan-step">
+            <div class="step-no">Step 4 · Fast — the growth</div>
+            <h3>Core first, then waves</h3>
+            <div class="step-fig">125 <small>funded by month 12</small></div>
+            <p><b>Core 33 funded by month 3</b>, then expansion waves through months 4–12 to the full 125. At maturity the fleet extracts <b>~$133k/month at a 25% win rate</b> (1 trade/day) — extraction is profit-bound at ~$1,875/month per 50K account; payout caps and cycle gates decide how much of it leaves.</p>
+          </div>
+        </div>
+        <div class="plan-timeline" aria-label="Plan timeline">
+          <div class="plan-mile"><div class="when">Now</div><div class="what">0 accounts</div><div class="sub">Fresh start — tracker cleared, no accounts yet</div></div>
+          <div class="plan-mile"><div class="when">Month 3</div><div class="what">Core 33 funded</div><div class="sub">Sprint + pipeline keep slots filled</div></div>
+          <div class="plan-mile"><div class="when">Month 12</div><div class="what">125 funded</div><div class="sub">Expansion waves, months 4–12 · ~$133k/mo at 25% WR</div></div>
+          <div class="plan-mile"><div class="when">Month 34</div><div class="what">$2.5M banked</div><div class="sub">At 25% WR · month 23 at 30% · beyond month 48 at 20% · two trades/day roughly halves these</div></div>
+        </div>
+        <p class="plan-note">Exceptions to the $500 sprint: <b>room-capped evals stay at $125 / 1:8</b> (an eval whose remaining room is under $500 cannot run $500 risk), and <b>FTMO evals stay at $125</b> (hard $1,000 daily loss). One item before the Lucid 150K batch: <b>send the cross-firm copy inquiry drafted Dec 1</b> — the one rule no firm has confirmed in writing.</p>
+      </section>
+
+      <section class="sprint-panel" aria-labelledby="sprintTitle">
+        <div class="sprint-head">
+          <h2 id="sprintTitle">Apex Eval Sprint — Decided: $500 at 1:6</h2>
+          <span class="sprint-badge">Decided Dec 3, 2026 · $500 for all fresh evals</span>
+        </div>
+        <p class="sprint-intro">Decided Dec 3, 2026: <b>$500 for all fresh Apex evals</b> — risk = drawdown ÷ 5 at <b>1:6 R:R</b> with <b>tranche exits (half off at +15 points)</b>; one <b>$3,000 win passes</b>. Some evals will be lost and some will pass — that is accepted. Sprint where failure is cheap ($24.70, free reset), then protect the PA once funded at $125 / 1:6. The Dec 3 Monte Carlo (20,000 simulated evals per cell; Apex Legacy 50K, $3,000 target, $2,500 intraday trailing drawdown) verdict stands as context: <b>the raw sprint is give-back bait — the tranche exit is what makes it work.</b> Pass rates below are at a 30% win rate.</p>
+        <div class="sprint-grid">
+          <div class="sprint-opt">
+            <div class="divisor">Drawdown ÷ 3 — your original</div>
+            <div class="risk">$833 <small>risk / trade</small></div>
+            <dl>
+              <dt>Win at 1:6</dt><dd>$5,000</dd>
+              <dt>Losses to fail</dt><dd>3</dd>
+              <dt>Pass — raw</dt><dd>~40%</dd>
+              <dt>Pass — tranche</dt><dd>Not modelled</dd>
+            </dl>
+          </div>
+          <div class="sprint-opt">
+            <div class="divisor">Drawdown ÷ 4</div>
+            <div class="risk">$625 <small>risk / trade</small></div>
+            <dl>
+              <dt>Win at 1:6</dt><dd>$3,750</dd>
+              <dt>Losses to fail</dt><dd>4</dd>
+              <dt>Pass — raw</dt><dd>~45%</dd>
+              <dt>Pass — tranche</dt><dd>~76%</dd>
+            </dl>
+          </div>
+          <div class="sprint-opt rec">
+            <div class="divisor">Drawdown ÷ 5</div>
+            <div class="risk">$500 <small>risk / trade</small></div>
+            <dl>
+              <dt>Win at 1:6</dt><dd>$3,000 — target exactly</dd>
+              <dt>Losses to fail</dt><dd>5</dd>
+              <dt>Pass — raw</dt><dd>~44%</dd>
+              <dt>Pass — tranche</dt><dd>~88%</dd>
+            </dl>
+            <span class="rec-tag">Decided — $500 at 1:6 with tranche</span>
+          </div>
+          <div class="sprint-opt">
+            <div class="divisor">Drawdown ÷ 6</div>
+            <div class="risk">$417 <small>risk / trade</small></div>
+            <dl>
+              <dt>Win at 1:6</dt><dd>$2,502 — under target</dd>
+              <dt>Losses to fail</dt><dd>6</dd>
+              <dt>Pass — raw</dt><dd>~47%</dd>
+              <dt>Pass — tranche</dt><dd>~94%</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="sprint-rules">
+          <div class="sprint-rule-box">
+            <h3>Sprint rules — evals (decided)</h3>
+            <ul>
+              <li><b>Fresh Apex evals: $500 risk (drawdown ÷ 5) at 1:6</b> with tranche exits — <b>half off at +15 points</b>. One $3,000 win passes; five losses fail. Some will be lost, some will pass.</li>
+              <li><b>Exception — room-capped evals stay at $125 / 1:8.</b> An eval whose remaining drawdown room is under $500 cannot run the $500 sprint — the stop would liquidate it before it is reached.</li>
+              <li><b>Exception — FTMO evals stay at $125.</b> FTMO's hard $1,000 daily loss makes $500 risk a two-loss fail there.</li>
+              <li><b>Tranche exit — half off at +15 points (+3R).</b> Without it the raw sprint is excursion-sensitive: ÷5 raw ranges from ~69% (mild give-backs) to ~44% (severe). A trade that runs +4R then reverses to the stop raises the threshold ~$2,000 and can end a ÷5 eval on trade one.</li>
+              <li><b>÷5 + tranche:</b> ~88% pass in simulation, ~5 trades median to pass, win = $3,000 target exactly.</li>
+              <li>No eval consistency rule at Apex, so partial exits cost nothing.</li>
+            </ul>
+          </div>
+          <div class="sprint-rule-box">
+            <h3>Funded rules — once passed: $125 at 1:6 (decided)</h3>
+            <ul>
+              <li><b>$125 risk at 1:6 — decided.</b> Wins pay <b>$750</b>. Funded simulation for context (5,000 sims/cell, 12 months, 20 trades/month): Apex 50K PA at 1:6 — <b>86% survival, ~$6.5k/yr extracted at 25% WR</b>; at 1:8 the same account modelled 93% survival and ~$10.8k/yr. The decided funded sizing remains 1:6.</li>
+              <li><b>Consistency at 1:6:</b> a $750 best day needs cycle profit ≥ $2,500 to stay under the 30% rule.</li>
+              <li>Payout cap $2,000 for payouts 1–5, then uncapped; 100% split to $25k, then 90%.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="sprint-note">Simulation: 20,000 evals per cell at a 30% win rate; losing trades carry a favourable excursion U(0,5R) before stopping out. Earlier hand estimates (~66% / ~76% / ~83% for ÷3 / ÷4 / ÷5) did not model give-backs and are superseded by these figures. Sizing decided Dec 3, 2026 — $500 for all fresh Apex evals at 1:6 with tranche exits; funded $125 at 1:6. Exceptions for room-capped and FTMO evals are listed above. Engine maths (targets, floors, payout rules) unchanged.</p>
+      </section>
+
+      <section class="routes-panel" aria-labelledby="routesTitle">
+        <div class="routes-head">
+          <h2 id="routesTitle">Stacking to 125 — Simulation Timeline</h2>
+          <span class="sprint-badge">Decided Dec 3, 2026 · $500 evals / $125 funded at 1:6</span>
+        </div>
+        <p class="routes-intro">The Dec 3 Monte Carlo replaces the earlier route estimates (the ~$153k / ~$475k per-month figures and the month 11–14 / 18–20 timelines are superseded). One phase plan, simulated end to end: starting point <b>0 accounts — fresh start, tracker cleared Dec 3, 2026</b>. Banked figures are <b>after the 1/3 personal split</b>, at <b>1 trade/day</b>.</p>
+        <div class="routes-grid">
+          <div class="route-opt">
+            <div class="route-no">Phase 1 · Months 1–3</div>
+            <h3>Fund the core 33</h3>
+            <div class="route-fig">33<small> funded by month 3</small></div>
+            <p class="route-desc">The Apex sprint (÷5 + tranche) and the standing pipeline convert evaluations added from scratch into funded accounts. Build cost for the whole road to 125 is <b>~$20–25k, payout-funded after month 2</b> — the fleet pays for its own growth from there.</p>
+            <dl>
+              <dt>Fleet</dt><dd>Core 33 funded</dd>
+              <dt>Timing</dt><dd>By month 3</dd>
+            </dl>
+          </div>
+          <div class="route-opt">
+            <div class="route-no">Phase 2 · Months 4–12</div>
+            <h3>Expansion waves to 125</h3>
+            <div class="route-fig">125<small> funded by month 12</small></div>
+            <p class="route-desc">Waves of new evals, funded from payouts, grow the fleet from 33 to <b>125 funded accounts by month 12</b>. The pipeline rule holds throughout: evals in flight at least half the funded count, so failures are replaced from stock.</p>
+            <dl>
+              <dt>Fleet</dt><dd>125 funded</dd>
+              <dt>Timing</dt><dd>By month 12</dd>
+            </dl>
+          </div>
+          <div class="route-opt rec">
+            <div class="route-no">Phase 3 · Full fleet</div>
+            <h3>Extraction &amp; the $2.5M goal</h3>
+            <div class="route-fig">~$133k<small> / month at 25% WR</small></div>
+            <p class="route-desc">Full-fleet extraction runs at <b>~$133k/month at a 25% win rate</b>. Extraction is profit-bound — ~$1,875/month of profit per 50K account at 25% WR, 1 trade/day — and payout caps and cycle gates decide how much of that profit actually leaves each account.</p>
+            <dl>
+              <dt>$2.5M banked · 25% WR</dt><dd>Month 34</dd>
+              <dt>$2.5M banked · 30% WR</dt><dd>Month 23</dd>
+              <dt>$2.5M banked · 20% WR</dt><dd>Beyond month 48</dd>
+              <dt>Two trades/day</dt><dd>Roughly halves timelines</dd>
+            </dl>
+            <span class="rec-tag">Simulation-backed</span>
+          </div>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:.98rem;">Funded accounts — 12-month survival &amp; extraction (simulation)</h3>
+        <div class="sim-table-wrap">
+          <table class="sim-table">
+            <thead><tr><th>Account</th><th class="num">Survival @25% WR</th><th class="num">Extracted / yr @25%</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td>Apex 50K PA · 1:8</td><td class="num">93%</td><td class="num">~$10.8k</td><td>30% WR: 98% survival, ~$18.6k/yr</td></tr>
+              <tr><td>Apex 50K PA · 1:6</td><td class="num">86%</td><td class="num">~$6.5k</td><td>1:8 dominates 1:6 for funded</td></tr>
+              <tr><td>Apex 150K PA · $375 risk</td><td class="num">81%</td><td class="num">~$13.0k</td><td>Payout cap binds · 30% WR: ~$23.6k/yr</td></tr>
+              <tr><td>Tradeify Flex 50K</td><td class="num">81%</td><td class="num">~$23.1k</td><td>—</td></tr>
+              <tr class="best"><td>FTMO Pro 50K · $2,500 buffer</td><td class="num">94%</td><td class="num">~$33.2k</td><td>Best slot — with buffer discipline (below)</td></tr>
+              <tr><td>FTMO Pro 50K · $500 buffer</td><td class="num">~0%</td><td class="num">~$9.1k</td><td>Buffer discipline is decisive at FTMO</td></tr>
+              <tr><td>LucidPro 150K</td><td class="num">86%</td><td class="num">~$35.3k</td><td>Net of the 90% split</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="enablers-box">
+          <h3>What the simulation says decides it</h3>
+          <ul>
+            <li><b>FTMO buffer discipline:</b> the same FTMO Pro 50K slot goes from ~0% survival with a $500 withdrawal buffer to <b>94% survival and ~$33.2k/yr — the best slot in the fleet — with a $2,500 buffer</b>. Hold the buffer.</li>
+            <li><b>Pipeline depth:</b> evals in flight at least <b>half your funded count</b>, so a failed account never leaves a slot cold.</li>
+            <li><b>Lucid copy inquiry still unsent:</b> the cross-firm copy inquiry drafted Dec 1 is still unsent — worth sending <b>before the Lucid 150K batch</b>, since cross-firm copying is the one rule no firm has confirmed to you in writing yet.</li>
+          </ul>
+        </div>
+        <p class="routes-note">Funded simulation table above is the Dec 3 comparison (5,000 sims per cell, 12 months, 20 trades/month, with payout-cycle gates, caps, consistency and safety-net locks modelled). Decided sizing from Dec 3, 2026 governs trading: fresh Apex evals $500 at 1:6 with tranche exits, funded $125 at 1:6; room-capped and FTMO evals are the stated exceptions. Engine maths (targets, floors, payout rules) unchanged.</p>
       </section>
 
       <div class="toolbar">
@@ -255,7 +552,7 @@
       <div id="ladder"></div>
       <div id="firms"></div>
 
-      <footer>Data is stored in this browser only. Export a JSON backup regularly and keep it somewhere safe. Rebuild started Dec 1, 2026.</footer>
+      <footer>Data is stored in this browser only. Export a JSON backup regularly and keep it somewhere safe. Fresh start Dec 3, 2026 — tracker cleared; add accounts to begin again.</footer>
     </div>
 
     <div class="overlay" id="overlay">
@@ -265,8 +562,8 @@
 
     <script>
       "use strict";
-      var STORE_KEY = "propPayoutTracker.v4";
-      var DATA_VERSION = 5;
+      var STORE_KEY = "propPayoutTracker.v6";
+      var DATA_VERSION = 6;
       var GOAL = 2500000;
       var BANKED_SEED = 0;
 
@@ -354,231 +651,17 @@
         return a;
       }
 
-      var REAL_APEX_IDS = ["APEX-308175-77", "APEX-308175-78", "APEX-308175-79", "APEX-308175-80", "APEX-308175-81"];
-      var REAL_FTMO_IDS = ["FTMO817364", "FTMO343742", "FTMO603122"];
-      function ftmoSeedAccount(id) {
-        var a = acct(id, "ftmo_pro", "eval", 50000, 50000, { daysTraded: 0 });
-        a.purchaseNote = "Purchased Dec 1, 2026 · Ongoing · Pro 50K · Tradovate";
-        a.purchaseDate = "2026-12-01";
-        a.pendingNumber = false;
-        return a;
-      }
-      /* The 18 surviving fleet accounts, seeded Dec 2, 2026 alongside the 8 rebuild accounts:
-         3 Apex Legacy funded PAs, the 10 older Apex Legacy evals (67–76), and 5 Tradeify
-         Select Flex funded accounts. Balances, peaks and floors are dashboard-confirmed
-         (Apex dashboard + Tradovate, Dec 2, 2026); the Tradeify five keep a "confirm"
-         chip only because their winning-day count is not visible on Tradovate. */
-      var APEX_PA_DASHBOARD_NOTE_21 = "Dashboard-confirmed Dec 2, 2026 · threshold locked at $50,100 (paid out Nov 30)";
-      var APEX_PA_DASHBOARD_NOTE_22 = "Dashboard-confirmed Dec 2, 2026 · threshold locked at $50,100";
-      var APEX_PA_DASHBOARD_NOTE_30 = "Dashboard-confirmed Dec 2, 2026";
-      var APEX_EVAL_DASHBOARD_NOTE = "Dashboard-confirmed Dec 2, 2026 · alive, −$1,759 · renews Dec 19, 2026 at $49.40 — keep-or-cancel pending";
-      function apexEvalDashboard(n) {
-        if (n === 71) return { balance: 48240.94, peak: 50275.64, threshold: 47775.64 };
-        return { balance: 48240.94, peak: 50283.14, threshold: 47783.14 };
-      }
-      /* The 5 Tradeify Select Flex funded accounts, dashboard-confirmed Dec 2, 2026
-         from Tradovate: real account IDs, balances and EOD floors. The Flex floor is
-         NOT locked — it trails the peak by $2,000 and only locks at $50,100 when a
-         day closes at $52,100, so peak = floor + $2,000 and the engine derives the
-         floor from the peak. Winning-day count is not visible on Tradovate, so
-         winBase stays 0 and the confirm chip stays for that one item only. */
-      var TRADEIFY_DASHBOARD = [
-        { id: "FTDFYSLX50104692397", balance: 48785.92, floor: 48491.22 },
-        { id: "FTDFYSLX50157402705", balance: 48785.92, floor: 48491.22 },
-        { id: "FTDFYSLX50695336857", balance: 48785.92, floor: 48491.22 },
-        { id: "FTDFYSLX50675866456", balance: 48778.42, floor: 48483.72 },
-        { id: "FTDFYSLX50344317877", balance: 48785.92, floor: 48491.22 }
-      ];
-      var TRADEIFY_DASHBOARD_NOTE = "Dashboard-confirmed Dec 2, 2026 · winning-day count to confirm on Tradeify dashboard";
-      function buildTradeifyAccounts() {
-        return TRADEIFY_DASHBOARD.map(function (d) {
-          var a = acct(d.id, "tradeify", "funded", d.balance, d.floor + 2000, { daysTraded: 0 });
-          a.winBase = 0;
-          a.purchaseNote = TRADEIFY_DASHBOARD_NOTE;
-          a.needsConfirm = true;
-          return a;
-        });
-      }
-      function buildSurvivorAccounts() {
-        var list = [];
-        var pa21 = acct("PA-APEX-308175-21", "apex", "funded", 50422.54, 52600, { daysTraded: 0 });
-        pa21.payouts = [{ date: "2026-11-30", amount: 2000, preRebuild: true }];
-        pa21.cycleStart = 50600;
-        pa21.lockedFloor = 50100;
-        pa21.purchaseNote = APEX_PA_DASHBOARD_NOTE_21;
-        pa21.needsConfirm = false;
-        list.push(pa21);
-        var pa22 = acct("PA-APEX-308175-22", "apex", "funded", 50282.26, 52600, { daysTraded: 0 });
-        pa22.lockedFloor = 50100;
-        pa22.purchaseNote = APEX_PA_DASHBOARD_NOTE_22;
-        pa22.needsConfirm = false;
-        list.push(pa22);
-        var pa30 = acct("PA-APEX-308175-30", "apex", "funded", 47928.46, 50026.88, { daysTraded: 0 });
-        pa30.purchaseNote = APEX_PA_DASHBOARD_NOTE_30;
-        pa30.needsConfirm = false;
-        list.push(pa30);
-        for (var n = 67; n <= 76; n++) {
-          var dd = apexEvalDashboard(n);
-          var ev = acct("APEX-308175-" + n, "apex", "eval", dd.balance, dd.peak, { daysTraded: 0 });
-          ev.purchaseNote = APEX_EVAL_DASHBOARD_NOTE;
-          ev.purchaseDate = "2026-11-19";
-          ev.renewalDate = "2026-12-19";
-          ev.pendingNumber = false;
-          ev.needsConfirm = false;
-          list.push(ev);
-        }
-        buildTradeifyAccounts().forEach(function (tf) { list.push(tf); });
-        return list;
-      }
-      /* The 5 LucidPro 50K funded accounts, reinstated Dec 2, 2026 as a separate reversal
-         test lane after the Dec 2 test trade (risked $125, 1:3 to TP, +$401 per account
-         per the dashboard max profit day). Balances, peaks and best days below are the
-         dashboard-confirmed figures from Dec 2, 2026 (10:21): …0001 sits at $48,997
-         with its EOD floor trailed up to $48,512 (peak close $50,512, cycle profit
-         −$1,003, best day $512); …0002–…0005 are identical at $48,485 with the floor
-         still at $48,000 (peak $50,000, not locked, cycle profit −$1,515, best day
-         $401). Every account has $485 of drawdown room and is Active, Under Buffer,
-         with the $1,200 daily loss limit on. Cycle start is $50,000 for all five, so
-         cycle profit reads straight off the balance. excludeFromFleetConfirm keeps
-         them out of the fleet Confirm posting — their days are logged per-account
-         on their own cards. */
-      var LUCID_DASHBOARD = [
-        { id: "LTF05074768070001", balance: 48997, peak: 50512, best: 512 },
-        { id: "LTF05074768070002", balance: 48485, peak: 50000, best: 401 },
-        { id: "LTF05074768070003", balance: 48485, peak: 50000, best: 401 },
-        { id: "LTF05074768070004", balance: 48485, peak: 50000, best: 401 },
-        { id: "LTF05074768070005", balance: 48485, peak: 50000, best: 401 }
-      ];
-      var LUCID_DASHBOARD_NOTE = "Dashboard-confirmed Dec 2, 2026 · DLL $1,200 on · Under buffer";
-      function buildLucidAccounts() {
-        return LUCID_DASHBOARD.map(function (d) {
-          var a = acct(d.id, "lucid", "funded", d.balance, d.peak, { daysTraded: 1 });
-          a.cycleStart = 50000;
-          a.days = [{ date: "2026-12-02", pnl: 401 }];
-          a.seedBiggest = d.best;
-          a.eodPeak = d.peak;
-          a.excludeFromFleetConfirm = true;
-          a.purchaseNote = LUCID_DASHBOARD_NOTE;
-          a.needsConfirm = false;
-          return a;
-        });
-      }
-      /* True-up saved Lucid accounts to the Dec 2, 2026 dashboard figures, in place:
-         matches accounts by their placeholder labels (Lucid 1–5) or by the real IDs,
-         renames them to the real IDs, and overwrites balance / peak / cycle start /
-         best day with the dashboard values (newer than any manual edit). Days the
-         owner logged beyond the seeded Dec 2 entry are preserved; the seeded entry
-         itself is corrected to +$401. An account the owner removed is not re-added. */
-      function trueUpLucidAccounts(accounts) {
-        LUCID_DASHBOARD.forEach(function (d, idx) {
-          var placeholder = "Lucid " + (idx + 1);
-          var target = null, i;
-          for (i = 0; i < accounts.length; i++) if (accounts[i].id === d.id) { target = accounts[i]; break; }
-          if (!target) for (i = 0; i < accounts.length; i++) if (accounts[i].id === placeholder) { target = accounts[i]; break; }
-          if (!target) return;
-          var preserved = [], seededSeen = false;
-          (target.days || []).forEach(function (day) {
-            var isSeeded = day && day.date === "2026-12-02" && (day.pnl === 400 || day.pnl === 401);
-            if (isSeeded && !seededSeen) { seededSeen = true; return; }
-            preserved.push(day);
-          });
-          target.id = d.id;
-          target.firm = "lucid";
-          target.stage = "funded";
-          target.balance = d.balance;
-          target.peak = d.peak;
-          target.eodPeak = d.peak;
-          target.cycleStart = 50000;
-          target.seedBiggest = d.best;
-          target.days = [{ date: "2026-12-02", pnl: 401 }].concat(preserved);
-          target.daysTraded = Math.max(target.daysTraded || 0, 1);
-          target.excludeFromFleetConfirm = true;
-          target.needsConfirm = false;
-          target.purchaseNote = LUCID_DASHBOARD_NOTE;
-        });
-      }
-      /* True-up saved Apex survivor accounts to the dashboard-confirmed Dec 2, 2026
-         figures, in place: dashboard balances / peaks win over seeded estimates;
-         user-logged days and payouts are preserved untouched. PA…21 clears its
-         confirm chip (threshold locked at $50,100); PA…22's threshold is also
-         locked at $50,100 (Tradovate, Dec 2) — peak $52,600, chip cleared; PA…30's
-         threshold is $47,526.88 (peak $50,026.88), chip cleared. Old evals 67–76
-         are all alive: balance $48,240.94, peak $50,283.14 (…71: $50,275.64 →
-         threshold $47,775.64), chips cleared. An account the owner removed is
-         not re-added. */
-      function trueUpApexAccounts(accounts) {
-        function find(id) { for (var i = 0; i < accounts.length; i++) if (accounts[i].id === id) return accounts[i]; return null; }
-        var pa21 = find("PA-APEX-308175-21");
-        if (pa21) {
-          pa21.balance = 50422.54; pa21.peak = 52600; pa21.lockedFloor = 50100;
-          pa21.needsConfirm = false; pa21.purchaseNote = APEX_PA_DASHBOARD_NOTE_21;
-          var hasPre = (pa21.payouts || []).some(function (p) { return p.amount === 2000 && p.date === "2026-11-30"; });
-          if (!hasPre) { pa21.payouts = pa21.payouts || []; pa21.payouts.push({ date: "2026-11-30", amount: 2000, preRebuild: true }); }
-        }
-        var pa22 = find("PA-APEX-308175-22");
-        if (pa22) {
-          pa22.balance = 50282.26; pa22.peak = 52600; pa22.lockedFloor = 50100;
-          pa22.needsConfirm = false; pa22.purchaseNote = APEX_PA_DASHBOARD_NOTE_22;
-        }
-        var pa30 = find("PA-APEX-308175-30");
-        if (pa30) {
-          pa30.balance = 47928.46; pa30.peak = 50026.88;
-          pa30.needsConfirm = false; pa30.purchaseNote = APEX_PA_DASHBOARD_NOTE_30;
-        }
-        for (var n = 67; n <= 76; n++) {
-          var ev = find("APEX-308175-" + n);
-          if (!ev) continue;
-          var dd = apexEvalDashboard(n);
-          ev.balance = dd.balance; ev.peak = dd.peak; ev.failed = false;
-          ev.needsConfirm = false; ev.purchaseNote = APEX_EVAL_DASHBOARD_NOTE;
-          ev.renewalDate = "2026-12-19";
-        }
-      }
-      /* True-up saved Tradeify accounts to the Tradovate-confirmed Dec 2, 2026
-         figures, in place: matches accounts by their placeholder labels
-         (Tradeify 1–5) or by the real IDs, renames them to the real IDs, and
-         overwrites balance / peak with the dashboard values (peak = floor +
-         $2,000 — the Flex floor is unlocked). User-logged days and payouts are
-         preserved; winBase resets to 0 since the winning-day count is not
-         visible on Tradovate, and the confirm chip stays for that one item.
-         An account the owner removed is not re-added. */
-      function trueUpTradeifyAccounts(accounts) {
-        TRADEIFY_DASHBOARD.forEach(function (d, idx) {
-          var placeholder = "Tradeify " + (idx + 1);
-          var target = null, i;
-          for (i = 0; i < accounts.length; i++) if (accounts[i].id === d.id) { target = accounts[i]; break; }
-          if (!target) for (i = 0; i < accounts.length; i++) if (accounts[i].id === placeholder) { target = accounts[i]; break; }
-          if (!target) return;
-          target.id = d.id;
-          target.firm = "tradeify";
-          target.stage = "funded";
-          target.balance = d.balance;
-          target.peak = d.floor + 2000;
-          target.winBase = 0;
-          target.needsConfirm = true;
-          target.purchaseNote = TRADEIFY_DASHBOARD_NOTE;
-        });
-      }
-      function seedAccounts() {
-        var list = [];
-        REAL_APEX_IDS.forEach(function (id) {
-          var a = acct(id, "apex", "eval", 50000, 50000, { daysTraded: 0 });
-          a.purchaseNote = "Purchased Dec 1, 2026 · Active · Legacy 50K Tradovate";
-          a.purchaseDate = "2026-12-01";
-          a.renewalDate = "2027-01-01";
-          a.pendingNumber = false;
-          list.push(a);
-        });
-        REAL_FTMO_IDS.forEach(function (id) { list.push(ftmoSeedAccount(id)); });
-        buildSurvivorAccounts().forEach(function (a) { list.push(a); });
-        buildLucidAccounts().forEach(function (a) { list.push(a); });
-        return list;
+      /* Fresh start (Dec 3, 2026): no seed data of any kind. The tracker
+         opens with zero accounts and an empty test log; accounts exist only
+         when the owner adds them. */
+      function ensureTestLog(s) {
+        if (!Array.isArray(s.testTrades)) s.testTrades = [];
       }
 
       function defaultState() {
         var rules = {};
         FIRMS.forEach(function (f) { rules[f.key] = Object.assign({}, DEFAULT_RULES[f.key]); });
-        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: seedAccounts(), bankedSeed: BANKED_SEED, goal: GOAL, oneDayPassMigrated: true, ftmoSeeded: true, survivorsSeeded: true, lucidSeeded: true, lucidDashboardConfirmed: true, apexDashboardConfirmed: true, tradovateTrueUp: true };
+        return { dataVersion: DATA_VERSION, rulesByFirm: rules, accounts: [], bankedSeed: BANKED_SEED, goal: GOAL, testTrades: [] };
       }
 
       function loadState() {
@@ -586,25 +669,16 @@
           var raw = localStorage.getItem(STORE_KEY);
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && (parsed.dataVersion === DATA_VERSION || parsed.dataVersion === 4) && Array.isArray(parsed.accounts) && parsed.rulesByFirm) {
-              parsed.dataVersion = DATA_VERSION;
+            if (parsed && parsed.dataVersion === DATA_VERSION && Array.isArray(parsed.accounts) && parsed.rulesByFirm) {
               FIRMS.forEach(function (f) {
                 parsed.rulesByFirm[f.key] = Object.assign({}, DEFAULT_RULES[f.key], parsed.rulesByFirm[f.key] || {});
               });
-              /* Dec 1, 2026 correction: the five Legacy 50K evals were bought under Apex's 1-day-pass
-                 promotion — no minimum trading days; the $3,000 profit target alone passes. One-time
-                 migration so a saved 7-day minimum does not survive; the rule stays editable after. */
-              if (!parsed.oneDayPassMigrated) {
-                if (parsed.rulesByFirm.apex) parsed.rulesByFirm.apex.evalMinDays = 0;
-                parsed.oneDayPassMigrated = true;
-              }
-              /* Old fleet deleted Dec 1, 2026 at the owner's request — strip any archived accounts carried in saved data so they never render again.
-                 Banked also resets to $0: the $2,000 seed was spent starting the rebuild, so it no longer counts as banked progress. */
-              delete parsed.archived;
-              parsed.bankedSeed = BANKED_SEED;
               if (!parsed.goal) parsed.goal = GOAL;
+              if (parsed.bankedSeed === undefined) parsed.bankedSeed = BANKED_SEED;
+              parsed.accounts = parsed.accounts.filter(function (a) { return a.stage !== "eval"; });
               parsed.accounts.forEach(function (a) {
                 if (!a.firm) a.firm = "apex";
+                if (!a.stage) a.stage = "funded";
                 if (!a.days) a.days = []; if (!a.payouts) a.payouts = [];
                 if (a.cycleStart === undefined) a.cycleStart = parsed.rulesByFirm[a.firm].startBalance;
                 if (a.seedBiggest === undefined) a.seedBiggest = 0;
@@ -614,90 +688,8 @@
                 if (a.failed === undefined) a.failed = false;
                 if (a.failReason === undefined) a.failReason = "";
                 if (a.failDate === undefined) a.failDate = "";
-                /* Payouts dated before the Dec 1, 2026 rebuild are history, not banked progress */
-                (a.payouts || []).forEach(function (p) { if (p.date && p.date < "2026-12-01") p.preRebuild = true; });
               });
-              /* Migrate placeholder rebuild evals to the real purchased accounts — Dec 1, 2026 */
-              (function migrateRealAccounts() {
-                var realIds = ["APEX-308175-77", "APEX-308175-78", "APEX-308175-79", "APEX-308175-80", "APEX-308175-81"];
-                var used = {};
-                parsed.accounts.forEach(function (a) { if (realIds.indexOf(a.id) !== -1) used[a.id] = true; });
-                var nextIdx = 0;
-                parsed.accounts.forEach(function (a) {
-                  var isPlaceholder = a.id && (a.id.indexOf("APEX-50K-NEW-") === 0 || a.id.indexOf("number pending") !== -1 || a.pendingNumber);
-                  if (isPlaceholder) {
-                    while (nextIdx < realIds.length && used[realIds[nextIdx]]) nextIdx++;
-                    if (nextIdx < realIds.length) { a.id = realIds[nextIdx]; used[a.id] = true; nextIdx++; }
-                    a.pendingNumber = false;
-                    a.purchaseNote = "Purchased Dec 1, 2026 · Active · Legacy 50K Tradovate";
-                    a.purchaseDate = "2026-12-01";
-                    a.renewalDate = "2027-01-01";
-                  } else if (realIds.indexOf(a.id) !== -1) {
-                    a.pendingNumber = false;
-                    if (!a.purchaseDate) a.purchaseDate = "2026-12-01";
-                    if (!a.renewalDate) a.renewalDate = "2027-01-01";
-                    if (!a.purchaseNote || a.purchaseNote.indexOf("in progress") !== -1) a.purchaseNote = "Purchased Dec 1, 2026 · Active · Legacy 50K Tradovate";
-                  }
-                });
-              })();
-              /* Seed the three FTMO Futures Pro 50K evals bought Dec 1, 2026 — one-time migration so
-                 existing saved fleets gain them alongside the five Apex evals; the flag means a later
-                 removal by the owner is respected and they are never re-added. */
-              if (!parsed.ftmoSeeded) {
-                REAL_FTMO_IDS.forEach(function (id) {
-                  var exists = parsed.accounts.some(function (x) { return x.id === id; });
-                  if (!exists) parsed.accounts.push(ftmoSeedAccount(id));
-                });
-                parsed.ftmoSeeded = true;
-              }
-              /* Seed the 18 surviving fleet accounts (Dec 2, 2026) — one-time migration, same
-                 pattern as the FTMO seeding: only accounts missing by ID are added, so the 8
-                 existing accounts, their balances and logged days are never touched; the flag
-                 means an account the owner later removes is never re-added. */
-              if (!parsed.survivorsSeeded) {
-                buildSurvivorAccounts().forEach(function (sa) {
-                  var exists = parsed.accounts.some(function (x) { return x.id === sa.id; });
-                  if (!exists) parsed.accounts.push(sa);
-                });
-                parsed.survivorsSeeded = true;
-              }
-              /* Reinstate the 5 Lucid funded accounts (Dec 2, 2026) as a separate reversal
-                 test lane — one-time migration, same pattern: only accounts missing by ID
-                 are added, so existing accounts, balances and logged days are never touched;
-                 the flag means an account the owner later removes is never re-added. */
-              if (!parsed.lucidSeeded) {
-                buildLucidAccounts().forEach(function (sa) {
-                  var exists = parsed.accounts.some(function (x) { return x.id === sa.id; });
-                  if (!exists) parsed.accounts.push(sa);
-                });
-                parsed.lucidSeeded = true;
-              }
-              /* True-up the Lucid five to the dashboard-confirmed Dec 2, 2026 figures —
-                 one-time migration: renames the placeholder labels to the real account
-                 IDs and overwrites the assumed seed balances/floors in place, preserving
-                 any days logged beyond the seeded Dec 2 entry. */
-              if (!parsed.lucidDashboardConfirmed) {
-                trueUpLucidAccounts(parsed.accounts);
-                parsed.lucidDashboardConfirmed = true;
-              }
-              /* True-up Apex survivors to the dashboard-confirmed Dec 2, 2026 figures —
-                 one-time migration, same safety as the Lucid true-up: matches by ID,
-                 dashboard balances/peaks win, logged days and payouts preserved. */
-              if (!parsed.apexDashboardConfirmed) {
-                trueUpApexAccounts(parsed.accounts);
-                parsed.apexDashboardConfirmed = true;
-              }
-              /* Tradovate true-up (Dec 2, 2026, 10:33–10:34 CST) — one-time migration:
-                 refines the Apex PA balances/thresholds to the exact Tradovate figures
-                 (PA…22 and PA…30 thresholds confirmed, chips cleared) and replaces the
-                 back-derived Tradeify seeds with the real account IDs, balances and
-                 unlocked floors. Runs the Apex true-up again so saved states that
-                 already passed the earlier dashboard pass still get the refinements. */
-              if (!parsed.tradovateTrueUp) {
-                trueUpApexAccounts(parsed.accounts);
-                trueUpTradeifyAccounts(parsed.accounts);
-                parsed.tradovateTrueUp = true;
-              }
+              if (!Array.isArray(parsed.testTrades)) parsed.testTrades = [];
               return parsed;
             }
           }
@@ -705,10 +697,12 @@
         return defaultState();
       }
 
-      /* Purge every older saved copy (v2/v3 held the deleted old fleet) so it can never resurface */
+      /* Purge every pre-wipe saved copy (v2–v5 held the cleared fleets) so wiped data can never resurface */
       try {
         localStorage.removeItem("propPayoutTracker.v2");
         localStorage.removeItem("propPayoutTracker.v3");
+        localStorage.removeItem("propPayoutTracker.v4");
+        localStorage.removeItem("propPayoutTracker.v5");
       } catch (e) {}
 
       var state = loadState();
@@ -801,7 +795,7 @@
       function isFTMO(a) { return a && (a.firm === "ftmo_growth" || a.firm === "ftmo_pro"); }
       function ftmoFloor(a) {
         var R = rules(a);
-        var dd = a.stage === "eval" ? R.evalDrawdown : (R.fundedDrawdown || R.evalDrawdown);
+        var dd = R.fundedDrawdown || R.evalDrawdown;
         var peakEod = (a.eodPeak !== undefined && a.eodPeak !== null) ? a.eodPeak : Math.max(R.startBalance, a.balance || 0);
         var f = peakEod - dd;
         var lock = R.evalFloorLock || R.startBalance;
@@ -1022,36 +1016,6 @@
         return apexStats(a);
       }
 
-      function evalStats(a) {
-        var R = rules(a);
-        if (isFTMO(a)) {
-          var fFloor = ftmoFloor(a);
-          var fMinDays = R.evalMinDays || 0;
-          var fDaysOk = (a.daysTraded || 0) >= fMinDays;
-          var fBalOk = a.balance >= R.evalTarget;
-          var fTotalProfit = a.balance - R.startBalance;
-          var fBig = biggestDay(a);
-          var fConsPct = null, fConsPass = true;
-          if (fBig <= 0) { fConsPct = 0; fConsPass = true; }
-          else if (fTotalProfit <= 0) { fConsPct = Infinity; fConsPass = false; }
-          else { fConsPct = (fBig / fTotalProfit) * 100; fConsPass = fConsPct <= R.evalConsistencyPct + 0.01; }
-          return { needed: Math.max(0, R.evalTarget - a.balance), floor: fFloor,
-            cushion: a.balance - fFloor, minDays: fMinDays, daysOk: fDaysOk, balOk: fBalOk,
-            progress: Math.max(0, Math.min(100, ((a.balance - R.startBalance) / (R.evalTarget - R.startBalance)) * 100)),
-            passed: !a.failed && fBalOk && fDaysOk && fConsPass,
-            consPct: fConsPct, consPass: fConsPass, consCap: R.evalConsistencyPct, big: fBig, totalProfit: fTotalProfit, failed: !!a.failed };
-        }
-        var floor = Math.min(a.peak - R.evalDrawdown, R.evalFloorLock);
-        if (a.firm !== "apex") floor = Math.max(R.startBalance - R.evalDrawdown, Math.min(a.peak - R.evalDrawdown, R.evalFloorLock));
-        var minDays = R.evalMinDays || 0;
-        var daysOk = (a.daysTraded || 0) >= minDays;
-        var balOk = a.balance >= R.evalTarget;
-        return { needed: Math.max(0, R.evalTarget - a.balance), floor: floor,
-          cushion: a.balance - floor, minDays: minDays, daysOk: daysOk, balOk: balOk,
-          progress: Math.max(0, Math.min(100, ((a.balance - R.startBalance) / (R.evalTarget - R.startBalance)) * 100)),
-          passed: balOk && daysOk };
-      }
-
       /* ---------------- rules summaries ---------------- */
       function rulesSummary(firmKey) {
         var R = state.rulesByFirm[firmKey];
@@ -1080,9 +1044,8 @@
           ["Terms", "<b>" + R.splitPct + "%</b> split · <b>no consistency once funded</b> · no activation fee · funded cap 3 accounts at FTMO"]
         ];
         if (firmKey === "ftmo_pro") {
-          var proEvalCount = state.accounts.filter(function (x) { return x.firm === "ftmo_pro" && x.stage === "eval" && !x.failed; }).length;
           return [
-          ["Subscription", "<b>" + money(R.monthlyCost || 139, 0) + "/month</b> per account while evaluating" + (proEvalCount ? " — <b>" + money((R.monthlyCost || 139) * proEvalCount, 0) + "/month</b> across " + proEvalCount + " evaluating account" + (proEvalCount === 1 ? "" : "s") : "") + " · stops on pass · no activation fee"],
+          ["Subscription", "<b>" + money(R.monthlyCost || 139, 0) + "/month</b> per account while evaluating · stops on pass · no activation fee"],
           ["Evaluation", "Target <b>" + money(R.evalTarget) + "</b> (+" + money(R.evalTarget - R.startBalance, 0) + ") · <b>" + money(R.evalDrawdown, 0) + " EOD trailing</b> drawdown — floor starts <b>" + money(R.startBalance - R.evalDrawdown) + "</b>, locks at <b>" + money(R.evalFloorLock) + "</b> · min <b>" + R.evalMinDays + " trading days</b>"],
           ["Eval consistency", "Best day ≤ <b>" + R.evalConsistencyPct + "%</b> of total profit — a pass gate, not a breach"],
           ["Daily loss", "<b>Hard " + money(R.evalDailyLossLimit, 0) + "</b> — reaching it fails the evaluation and terminates a funded account"],
@@ -1103,13 +1066,11 @@
 
       /* ---------------- rendering ---------------- */
       function totalBankedAll() {
-        /* Banked toward goal = you-keep from the rebuild fleet's payouts only (fresh start
-           Dec 1, 2026 — no seed carried in). Payouts flagged preRebuild (PA…21's $2,000,
-           paid Nov 30, before the rebuild) stay on the account's card as history and still
-           count toward its Apex $25k full-split threshold, but never feed the banked,
-           scaling/personal, or goal totals. Payouts are stored gross; you-keep is computed
-           per account from its payouts sequentially (for Apex: first $25k at 100%,
-           remainder at 90%; other firms at their flat split). */
+        /* Banked toward goal = you-keep from this fleet's payouts only (fresh start
+           Dec 3, 2026 — banked begins at $0 and builds from payouts logged from here).
+           Payouts are stored gross; you-keep is computed per account from its payouts
+           sequentially (for Apex: first $25k at 100%, remainder at 90%; other firms
+           at their flat split). */
         var activePaid = 0, activeKeep = 0;
         state.accounts.forEach(function(a){
           var R = rules(a);
@@ -1136,18 +1097,15 @@
       }
       function renderLadder() {
         var el = $("ladder"); if (!el) return;
-        var activeCount = state.accounts.length;
-        var fundedCount = state.accounts.filter(function(a){return a.stage==="funded";}).length;
-        var totalForLadder = activeCount; /* ladder counts total active accounts (evals + funded) moving toward PA count; funded is the PA count */
-        var paCount = fundedCount;
-        /* Ladder stages are about funded PAs held; at start 0 PAs, 5 evals in pipeline. Show both. */
+        var paCount = state.accounts.length; /* funded-only tracker: the ladder counts funded accounts */
+        var activeCount = paCount;
         var banked = totalBankedAll();
         var scaling = banked.totalKeep * 2/3;
         var personal = banked.totalKeep * 1/3;
         var goal = state.goal || GOAL;
         var pct = Math.min(100, (banked.totalKeep/goal)*100);
         var steps = [
-          { n: 5, t: "Start", d: "5 Apex + 3 FTMO Pro evals" },
+          { n: 5, t: "Start", d: "First 5 funded accounts" },
           { n: 20, t: "Apex cap", d: "20 PAs — max at Apex" },
           { n: 33, t: "Core", d: "Apex 20 + Lucid 5 + Tradeify 5 + FTMO 3" },
           { n: 125, t: "Goal fleet", d: "125 accounts" }
@@ -1160,10 +1118,10 @@
           var arrow = idx < steps.length-1 ? '<span class="ladder-arrow">→</span>' : '';
           return '<div class="ladder-step '+cls+'"><div class="n">'+s.n+'</div><div class="t">'+esc(s.t)+'</div><div class="d">'+esc(s.d)+'</div><div class="d">'+(isDone?"Reached":(isCurrent?"Current stage":"Upcoming"))+'</div></div>' + arrow;
         }).join("");
-        el.innerHTML = '<section class="ladder-panel"><h2>Rebuild ladder</h2><p class="sub">Pairs and batches funded from payouts. You hold <b>'+paCount+' funded</b> + <b>'+(activeCount-paCount)+' in evaluation</b> ('+activeCount+' active total). Next milestone: '+(paCount<5?"pass the first 5 evals → first PAs":paCount<20?"fill to 20 PAs (Apex cap)":paCount<33?"build the 33-account core (Apex 20 + Lucid 5 + Tradeify 5 + FTMO Futures 3)":"grow to 125")+'.</p>' +
+        el.innerHTML = '<section class="ladder-panel"><h2>Rebuild ladder</h2><p class="sub">Pairs and batches funded from payouts. You hold <b>'+paCount+' funded account'+(paCount===1?"":"s")+'</b>. Next milestone: '+(paCount<5?"reach 5 funded accounts":paCount<20?"fill to 20 funded (Apex cap)":paCount<33?"build the 33-account funded core (Apex 20 + Lucid 5 + Tradeify 5 + FTMO Futures 3)":"grow to 125 funded")+'.</p>' +
           '<div class="ladder-steps">'+stepsHtml+'</div>' +
           '<div class="alloc-grid">' +
-            '<div class="alloc-box"><div class="lbl">Banked toward $2.5M goal</div><div class="val">'+money(banked.totalKeep)+'</div><div class="note">Fresh start Dec 1, 2026 — builds from the new fleet\'s payouts only. '+money(banked.keepActive)+' kept from rebuild payouts so far.</div></div>' +
+            '<div class="alloc-box"><div class="lbl">Banked toward $2.5M goal</div><div class="val">'+money(banked.totalKeep)+'</div><div class="note">Fresh start Dec 3, 2026 — builds from this fleet\'s payouts only. '+money(banked.keepActive)+' kept from payouts so far.</div></div>' +
             '<div class="alloc-box"><div class="lbl">To scaling — 2/3</div><div class="val">'+money(scaling)+'</div><div class="note">Two-thirds of payout cash buys the next accounts.</div></div>' +
             '<div class="alloc-box"><div class="lbl">Personal — 1/3</div><div class="val">'+money(personal)+'</div><div class="note">One-third of payout cash is personal.</div></div>' +
           '</div>' +
@@ -1171,35 +1129,35 @@
           '</section>';
       }
       function render() {
-        var funded = state.accounts.filter(function (a) { return a.stage === "funded"; });
-        var evals = state.accounts.filter(function (a) { return a.stage === "eval"; });
+        var funded = state.accounts; /* funded-only tracker */
         var hs = $("headerSub");
         if (hs) {
           var laneCount = state.accounts.filter(function (a) { return a.excludeFromFleetConfirm; }).length;
-          hs.textContent = "Rebuild — " + state.accounts.length + " trading accounts (" + evals.length + " evaluations + " + funded.length + " funded) · " +
+          hs.textContent = "Fresh start — " + funded.length + " funded accounts · " +
             (state.accounts.length - laneCount) + " fleet + " + laneCount + " test lane · Goal $2.5M owned capital";
         }
         var totalFundedBal = funded.reduce(function (s, a) { return s + a.balance; }, 0);
-        var totalEvalBal = evals.reduce(function (s, a) { return s + a.balance; }, 0);
-        var totalPortfolio = totalFundedBal + totalEvalBal;
         var banked = totalBankedAll();
         var qualifying = funded.filter(function (a) { return fundedStats(a).qualifies; }).length;
         $("stats").innerHTML =
-          stat(funded.length, "Funded accounts") + stat(evals.length, "Evaluations") +
-          stat(money(totalFundedBal), "Total Funded Balance") + stat(money(totalEvalBal), "Total Eval Balance") +
-          stat(money(banked.totalKeep), "Banked to $2.5M goal") + stat(money(totalPortfolio), "Total Portfolio") +
+          stat(funded.length, "Funded accounts") +
+          stat(money(totalFundedBal), "Total Funded Balance") +
+          stat(money(banked.totalKeep), "Banked to $2.5M goal") +
           '<div class="stat hot"><div class="num">' + qualifying + '</div><div class="lbl">Qualifying now</div></div>';
         renderLadder();
-        /* Only render firm sections that have active accounts, plus Apex always (rebuild home) */
+        /* Every firm section renders, empty or not — each firm's payout rules and
+           engine stay on the board so accounts can be added from scratch for any
+           firm (Lucid's section also carries the Reversal Test Log). */
         var html = "";
+        if (!state.accounts.length) {
+          html += '<div class="empty" style="padding:28px 22px;margin-bottom:6px;"><b style="display:block;font-size:1.05rem;color:var(--ink);margin-bottom:4px;">No accounts yet — add your first funded account</b>The tracker was cleared for a fresh start and tracks funded accounts only. Use <b>+ Add account</b> or <b>Bulk add</b> above to put your first funded account on the board; day logging, payout checks and the test log all work from there.</div>';
+        }
         FIRMS.forEach(function (f) {
           var fFunded = funded.filter(function (a) { return a.firm === f.key; });
-          var fEvals = evals.filter(function (a) { return a.firm === f.key; });
-          if (f.key !== "apex" && !fFunded.length && !fEvals.length) return;
           var fQual = fFunded.filter(function (a) { return fundedStats(a).qualifies; }).length;
-          var progLabel = f.key==="apex" ? "Legacy 50K Tradovate — Rebuild" : f.program;
+          var progLabel = f.program;
           html += '<div class="firm-head"><h2>' + esc(f.name) + '</h2><span class="prog">' + esc(progLabel) + '</span>' +
-            '<span class="count">' + fFunded.length + " funded · " + fEvals.length + " evaluations" + (fQual ? " · " + fQual + " qualifying" : "") + "</span></div>";
+            '<span class="count">' + fFunded.length + " funded" + (fQual ? " · " + fQual + " qualifying" : "") + "</span></div>";
           var fFleetN = state.accounts.filter(function (a) { return a.firm === f.key && !a.failed && !a.excludeFromFleetConfirm; }).length;
           html += '<section class="rules-panel"><div class="rp-top"><b>Payout rules — ' + esc(f.program) + '</b>' +
             (fFleetN ? '<button class="btn small" data-action="firmday" data-firm="' + f.key + '">Log day for all ' + esc(f.key === "ftmo_growth" ? "FTMO Growth" : f.key === "ftmo_pro" ? "FTMO Pro" : f.name.split(" ")[0]) + '</button>' : '') +
@@ -1209,54 +1167,15 @@
             }).join("") + "</div></section>";
 
           html += '<h3 class="sub-head">Funded accounts</h3>';
-          if (!fFunded.length) html += '<div class="empty">No funded accounts yet — pass an evaluation to create the first PA. Payout engine above applies once funded.</div>';
+          if (!fFunded.length) html += '<div class="empty">No funded accounts yet for this firm — add one with + Add account above. The payout engine above applies to every funded account here.</div>';
           else {
             html += '<div class="cards">';
             fFunded.forEach(function (a) { html += fundedCard(a); });
             html += "</div>";
           }
 
-          if (f.key === "apex") {
-            if (!fEvals.length) {
-              html += '<h3 class="sub-head">Evaluation pipeline</h3>';
-              html += '<div class="empty">No evaluation accounts for this firm.</div>';
-            } else {
-              var apexNew = [], apexOld = [], apexOther = [];
-              fEvals.forEach(function (a) {
-                var m = String(a.id || "").match(/-(\d+)$/);
-                var num = m ? parseInt(m[1], 10) : null;
-                if (a.purchaseDate === "2026-11-19" || (num !== null && num >= 67 && num <= 76)) apexOld.push(a);
-                else if (a.purchaseDate === "2026-12-01" || (num !== null && num >= 77 && num <= 81)) apexNew.push(a);
-                else apexOther.push(a);
-              });
-              if (apexNew.length) {
-                html += '<h3 class="sub-head">Evaluation pipeline — evals 77–81 · purchased Dec 1, 2026 · renews Jan 1, 2027</h3>';
-                html += '<div class="eval-list">';
-                apexNew.forEach(function (a) { html += evalRow(a); });
-                html += "</div>";
-              }
-              if (apexOld.length) {
-                html += '<h3 class="sub-head">Evaluation pipeline — evals 67–76 · purchased Nov 19, 2026 · renews Dec 19, 2026 at $49.40 — keep-or-cancel pending</h3>';
-                html += '<div class="eval-list">';
-                apexOld.forEach(function (a) { html += evalRow(a); });
-                html += "</div>";
-              }
-              if (apexOther.length) {
-                html += '<h3 class="sub-head">Evaluation pipeline</h3>';
-                html += '<div class="eval-list">';
-                apexOther.forEach(function (a) { html += evalRow(a); });
-                html += "</div>";
-              }
-            }
-          } else {
-            html += '<h3 class="sub-head">Evaluation pipeline</h3>';
-            if (!fEvals.length) html += '<div class="empty">No evaluation accounts for this firm.</div>';
-            else {
-              html += '<div class="eval-list">';
-              fEvals.forEach(function (a) { html += evalRow(a); });
-              html += "</div>";
-            }
-          }
+          if (f.key === "lucid") html += reversalPanelHtml();
+
         });
         $("firms").innerHTML = html;
         if (typeof updateFleetCount === "function") updateFleetCount();
@@ -1320,58 +1239,177 @@
           "</div></article>";
       }
 
-      function evalRow(a) {
-        var s = evalStats(a);
-        var R = rules(a);
-        if (isFTMO(a)) {
-          var fepct = s.passed ? 100 : Math.floor(s.progress);
-          if (!s.passed && fepct >= 100) fepct = 99;
-          if (fepct < 0) fepct = 0;
-          var fStatus = a.purchaseNote ? a.purchaseNote : "Evaluation · Active";
-          var consLabel = s.big <= 0 ? "—" : (s.consPct === Infinity ? "—" : s.consPct.toFixed(1) + "%");
-          var targetTxt = a.failed ? "Failed" : s.passed ? "Passed" : (!s.balOk ? money(s.needed) + " to target" : (!s.daysOk ? "Target hit — needs " + (s.minDays - (a.daysTraded || 0)) + " more day(s)" : (!s.consPass ? "Target hit — consistency gate blocks pass" : "Passed")));
-          return '<div class="eval-row"><span class="id">' + esc(a.id) + confirmChip(a) + '<span style="display:block;font-weight:400;font-size:.82rem;color:var(--ink-soft);">' + esc(fStatus) + '</span>' +
-            (a.failed ? '<span style="display:inline-block;margin-top:5px;background:var(--red-bg);color:var(--red);border:1px solid var(--red);border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">Failed</span>'
-                      : '<span style="display:inline-block;margin-top:5px;background:var(--green-bg);color:var(--green);border:1px solid var(--green);border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">Active</span>') + '</span>' +
-            '<span class="fig">Balance <b>' + money(a.balance) + "</b></span>" +
-            '<span class="fig">To target (+' + money(R.evalTarget - R.startBalance, 0) + ') <b class="' + (s.passed ? "good" : a.failed ? "warn" : "") + '">' + esc(targetTxt) + "</b>" + (a.failed && a.failReason ? '<span style="display:block;font-size:.78rem;color:var(--red);">' + esc(a.failReason) + "</span>" : "") + "</span>" +
-            '<span class="fig">Floor (EOD trailing) <b>' + money(s.floor) + '</b><span style="display:block;font-size:.78rem;">Cushion <b class="' + (s.cushion < 500 ? "warn" : "") + '">' + money(s.cushion) + "</b> · locks at " + money(R.evalFloorLock, 0) + "</span></span>" +
-            '<span class="fig">Best-day consistency <b class="' + (s.consPass ? "good" : "warn") + '">' + consLabel + '</b><span style="display:block;font-size:.78rem;">Cap ' + R.evalConsistencyPct + "% of total profit · best day " + money(s.big) + "</span></span>" +
-            '<span class="fig">Days traded <b>' + (a.daysTraded || 0) + " / " + s.minDays + " min</b></span>" +
-            (R.monthlyCost ? '<span class="fig">Subscription <b>' + money(R.monthlyCost, 0) + '/mo</b><span style="display:block;font-size:.78rem;">While evaluating — stops on pass</span></span>' : "") +
-            '<div class="eval-progress payout-progress' + (s.passed ? " done" : "") + '" style="background:transparent;border:none;padding:0;">' +
-              '<div class="pp-top"><span class="pp-label">To ' + money(R.evalTarget, 0) + ' target</span><span class="pp-pct">' + fepct + '%</span></div>' +
-              '<div class="pp-bar" role="progressbar" aria-valuenow="' + fepct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to evaluation target for ' + esc(a.id) + '"><div class="pp-fill" style="width:' + fepct + '%"></div></div>' +
-            "</div>" +
-            '<span class="actions">' +
-              '<button class="btn ghost small" data-action="editid" data-id="' + esc(a.id) + '">Edit number</button>' +
-              '<button class="btn small" data-action="editbal" data-id="' + esc(a.id) + '">Update</button>' +
-              '<button class="btn gold small" data-action="promote" data-id="' + esc(a.id) + '"' + (a.failed ? " disabled" : "") + '>Passed → Funded</button>' +
-              '<button class="btn danger small" data-action="remove" data-id="' + esc(a.id) + '">Remove</button>' +
-            "</span></div>";
+      /* ---------------- reversal test log (Lucid lane) ---------------- */
+      var REV_LEVELS = ["PDH wall", "PDL wall", "ONH", "ONL + daily EMA 200 zone", "ONL", "Other"];
+      var REV_VERDICT_N = 10;
+      function signedMoney(n) { return (n < 0 ? "−" : "+") + money(Math.abs(n)); }
+      function signedR(n) { return (n < 0 ? "−" : "+") + Math.abs(n).toFixed(2) + "R"; }
+      function tradeR(t) { var r = parseFloat(t.risk); return (!r || isNaN(r)) ? 0 : (parseFloat(t.result) || 0) / r; }
+      function plannedRR(t) {
+        var e = parseFloat(t.entry), s = parseFloat(t.stop), tg = parseFloat(t.target);
+        if (isNaN(e) || isNaN(s) || isNaN(tg)) return null;
+        var riskPts = Math.abs(e - s); if (!riskPts) return null;
+        return Math.abs(tg - e) / riskPts;
+      }
+      function lucidLaneCount() {
+        return state.accounts.filter(function (a) { return a.firm === "lucid"; }).length;
+      }
+      function testStats() {
+        var trades = state.testTrades || [];
+        var wins = 0, losses = 0, netR = 0, netPer = 0, winRSum = 0, lossRSum = 0;
+        trades.forEach(function (t) {
+          var res = parseFloat(t.result) || 0, r = tradeR(t);
+          netR += r; netPer += res;
+          if (res > 0) { wins++; winRSum += r; }
+          else if (res < 0) { losses++; lossRSum += Math.abs(r); }
+        });
+        var decisive = wins + losses;
+        var winRate = decisive ? wins / decisive : null;
+        var lossRate = decisive ? losses / decisive : null;
+        var avgWinR = wins ? winRSum / wins : 0;
+        var avgLossR = losses ? lossRSum / losses : 0;
+        var expectancy = (winRate === null) ? 0 : (winRate * avgWinR) - (lossRate * avgLossR);
+        var beRate = (avgWinR > 0 && avgLossR > 0) ? avgLossR / (avgWinR + avgLossR) : null;
+        return { n: trades.length, wins: wins, losses: losses, winRate: winRate, netR: netR,
+          netPer: netPer, netLane: netPer * lucidLaneCount(), expectancy: expectancy,
+          avgWinR: avgWinR, avgLossR: avgLossR, beRate: beRate };
+      }
+      function findTrade(id) {
+        var list = state.testTrades || [];
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        return null;
+      }
+      function reversalPanelHtml() {
+        var st = testStats();
+        var winRateTxt = st.winRate === null ? "—" : Math.round(st.winRate * 100) + "%";
+        var beTxt = st.beRate === null ? "breakeven —" : "breakeven " + Math.round(st.beRate * 100) + "%";
+        var vpct = Math.min(100, Math.round(st.n / REV_VERDICT_N * 100));
+        var statBoxes =
+          '<div class="rev-stat"><div class="v">' + st.n + '</div><div class="l">Trades logged</div></div>' +
+          '<div class="rev-stat"><div class="v">' + st.wins + "–" + st.losses + '</div><div class="l">Wins – Losses</div></div>' +
+          '<div class="rev-stat"><div class="v">' + winRateTxt + '</div><div class="l">Win rate · ' + beTxt + '</div></div>' +
+          '<div class="rev-stat"><div class="v ' + (st.netR > 0 ? "pos" : st.netR < 0 ? "neg" : "") + '">' + signedR(st.netR) + '</div><div class="l">Net R</div></div>' +
+          '<div class="rev-stat"><div class="v ' + (st.netPer > 0 ? "pos" : st.netPer < 0 ? "neg" : "") + '">' + signedMoney(st.netPer) + '</div><div class="l">Net $ per account</div></div>' +
+          '<div class="rev-stat"><div class="v ' + (st.netLane > 0 ? "pos" : st.netLane < 0 ? "neg" : "") + '">' + signedMoney(st.netLane) + '</div><div class="l">Net $ across ' + lucidLaneCount() + '-account lane</div></div>' +
+          '<div class="rev-stat"><div class="v ' + (st.expectancy > 0 ? "pos" : st.expectancy < 0 ? "neg" : "") + '">' + signedR(st.expectancy) + '</div><div class="l">Expectancy / trade</div></div>';
+        var verdict =
+          '<div class="rev-verdict"><div class="pp-top"><span class="pp-label">Verdict progress</span>' +
+          '<span class="pp-pct" style="font-size:.95rem;">' + st.n + " of " + REV_VERDICT_N + '</span></div>' +
+          '<div class="pp-bar" role="progressbar" aria-valuenow="' + vpct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Comparable test trades toward a verdict"><div class="pp-fill" style="width:' + vpct + '%"></div></div>' +
+          '<div class="pp-binding">' + (st.n >= REV_VERDICT_N
+            ? "Sample reached — " + st.n + " comparable trades logged. Judge the lane on the stats above."
+            : st.n + " of " + REV_VERDICT_N + " comparable trades to a verdict — " + (REV_VERDICT_N - st.n) + " more to go. One trade is an anecdote; the verdict waits for the sample.") + "</div></div>";
+        var sorted = (state.testTrades || []).map(function (t, i) { return { t: t, i: i }; })
+          .sort(function (x, y) { if (x.t.date !== y.t.date) return x.t.date < y.t.date ? 1 : -1; return y.i - x.i; });
+        var entries;
+        if (!sorted.length) entries = '<div class="rev-empty">No test trades logged yet — tap “Log test trade” after the next reversal test.</div>';
+        else entries = '<div class="rev-list">' + sorted.map(function (w, idx) {
+          var t = w.t, res = parseFloat(t.result) || 0, r = tradeR(t), rr = plannedRR(t);
+          var badge = res > 0 ? '<span class="rev-badge win">Win</span>' : res < 0 ? '<span class="rev-badge loss">Loss</span>' : '<span class="rev-badge be">Breakeven</span>';
+          return '<div class="rev-entry"><div class="rev-entry-top"><span class="no">#' + (sorted.length - idx) + '</span>' +
+            '<span class="date">' + esc(formatDisplayDate(t.date)) + '</span>' +
+            '<span>' + (t.direction === "short" ? "Short" : "Long") + '</span>' +
+            '<span class="level">' + esc(t.level || "—") + "</span>" + badge + "</div>" +
+            '<div class="rev-figs"><span>Entry <b>' + esc(String(t.entry)) + '</b> → Target <b>' + esc(String(t.target)) + '</b></span>' +
+            '<span>Stop <b>' + esc(String(t.stop)) + '</b></span>' +
+            '<span>Planned <b>' + (rr === null ? "—" : "1 : " + rr.toFixed(1)) + '</b></span>' +
+            '<span>Risk <b>' + money(parseFloat(t.risk) || 0, 0) + '</b></span>' +
+            '<span>Result <b class="' + (res > 0 ? "pos" : res < 0 ? "neg" : "") + '">' + signedMoney(res) + " · " + signedR(r) + "</b></span>" +
+            (t.posted ? '<span>Posted to Lucid accounts</span>' : '<span>Not posted to accounts</span>') + "</div>" +
+            (t.note ? '<div class="notes">' + esc(t.note) + "</div>" : "") +
+            '<div class="rev-actions"><button class="btn ghost small" data-action="revEdit" data-revid="' + esc(t.id) + '">Edit</button>' +
+            '<button class="btn danger small" data-action="revDel" data-revid="' + esc(t.id) + '">Delete</button></div></div>';
+        }).join("") + "</div>";
+        return '<section class="rev-panel" aria-label="Reversal test log"><div class="rev-head"><h3>Reversal Test Log</h3>' +
+          '<span class="lane-chip" style="margin-left:0;">Test lane — Lucid × ' + lucidLaneCount() + '</span>' +
+          '<button class="btn gold small" style="margin-left:auto;" data-action="addrev">+ Log test trade</button></div>' +
+          '<p class="rev-def">Setup under test: <b>fade a level, enter on the 1-min EMA 9/21 reclaim — countertrend</b> (price below VWAP / EMA 200 on a long). Seed definition ran a 5-pt stop to a 1:3 target; breakeven at 1:3 is a 25% win rate. Same definition every trade, so the sample stays comparable.</p>' +
+          '<div class="rev-stats">' + statBoxes + "</div>" + verdict + entries +
+          '<p class="rev-note" style="margin:12px 0 0;">Saving a trade with the post box ticked also posts its result to the ' + lucidLaneCount() + ' Lucid accounts for that date — once only; editing never re-posts. Deleting an entry never changes account balances.</p></section>';
+      }
+      function postTradeToLucid(t) {
+        var n = 0;
+        state.accounts.forEach(function (a) {
+          if (a.firm === "lucid" && !a.failed) { applyDayToAccount(a, t.date, parseFloat(t.result) || 0); n++; }
+        });
+        return n;
+      }
+      function reversalDialog(trade) {
+        var isEdit = !!trade;
+        var t = trade || { date: todayStr(), direction: "long", level: "", note: "", entry: "", stop: "", target: "", risk: 125, result: "", posted: false };
+        var chips = REV_LEVELS.map(function (lv) {
+          return '<button type="button" class="lvl-chip' + (t.level === lv ? " sel" : "") + '" data-level="' + esc(lv) + '">' + esc(lv) + "</button>";
+        }).join("");
+        openModal("<h3>" + (isEdit ? "Edit test trade" : "Log test trade") + ' — Reversal Test Log</h3><p class="hint">One comparable test trade: same setup definition every time — level faded, 1-min EMA 9/21 reclaim entry, stop and target as planned.</p>' +
+          '<div class="report" id="mReport"></div>' +
+          '<div class="form-grid"><div class="field"><label>Date</label><input id="rDate" type="date" value="' + esc(t.date || todayStr()) + '" /></div>' +
+          '<div class="field"><label>Direction</label><div class="dir-toggle"><button type="button" class="dir-btn' + (t.direction !== "short" ? " sel-long" : "") + '" id="rDirLong">Long</button><button type="button" class="dir-btn' + (t.direction === "short" ? " sel-short" : "") + '" id="rDirShort">Short</button></div><input type="hidden" id="rDir" value="' + (t.direction === "short" ? "short" : "long") + '" /></div></div>' +
+          '<div class="field"><label>Level faded</label><div class="chip-row" id="rLevels">' + chips + '</div><input type="hidden" id="rLevel" value="' + esc(t.level || "") + '" /></div>' +
+          '<div class="field"><label>Note (optional)</label><input id="rNote" type="text" autocomplete="off" value="' + esc(t.note || "") + '" placeholder="e.g. dip held above the zone; reclaim at 09:00" /></div>' +
+          '<div class="form-grid"><div class="field"><label>Entry price</label><input id="rEntry" type="text" inputmode="decimal" autocomplete="off" value="' + esc(String(t.entry)) + '" /></div>' +
+          '<div class="field"><label>Stop price</label><input id="rStop" type="text" inputmode="decimal" autocomplete="off" value="' + esc(String(t.stop)) + '" /></div></div>' +
+          '<div class="form-grid"><div class="field"><label>Target price</label><input id="rTarget" type="text" inputmode="decimal" autocomplete="off" value="' + esc(String(t.target)) + '" /></div>' +
+          '<div class="field"><label>Risk $ per account</label><input id="rRisk" type="text" inputmode="decimal" autocomplete="off" value="' + esc(String(t.risk)) + '" /></div></div>' +
+          '<div class="field"><label>Result $ per account — tap Loss for a losing trade</label>' + pnlFieldHtml("rPnl", "rPnlSign") + '</div>' +
+          '<div class="field"><span class="sub-hint" id="rCalc"></span></div>' +
+          (t.posted
+            ? '<div class="field"><label class="check-row"><input type="checkbox" id="rPost" checked disabled /> Also post result to the ' + lucidLaneCount() + ' Lucid accounts<span class="sub-hint" style="display:block;">Already posted — saving again will not post it twice.</span></label></div>'
+            : '<div class="field"><label class="check-row"><input type="checkbox" id="rPost" checked /> Also post result to the ' + lucidLaneCount() + ' Lucid accounts<span class="sub-hint" style="display:block;">Posts this result as the day entry for ' + esc(t.date || "that date") + ' on every Lucid account, once.</span></label></div>') +
+          actions());
+        /* preset result value, then wire the Win/Loss toggle */
+        var pnlInp = $("rPnl"); if (pnlInp && t.result !== "" && t.result !== undefined) pnlInp.value = String(t.result);
+        wirePnlToggle("rPnl", "rPnlSign");
+        $("rDirLong").addEventListener("click", function () { $("rDir").value = "long"; $("rDirLong").className = "dir-btn sel-long"; $("rDirShort").className = "dir-btn"; });
+        $("rDirShort").addEventListener("click", function () { $("rDir").value = "short"; $("rDirShort").className = "dir-btn sel-short"; $("rDirLong").className = "dir-btn"; });
+        Array.prototype.forEach.call($("rLevels").querySelectorAll(".lvl-chip"), function (chip) {
+          chip.addEventListener("click", function () {
+            $("rLevel").value = chip.getAttribute("data-level");
+            Array.prototype.forEach.call($("rLevels").querySelectorAll(".lvl-chip"), function (c) { c.classList.toggle("sel", c === chip); });
+          });
+        });
+        function updCalc() {
+          var tmp = { entry: parseFloat($("rEntry").value), stop: parseFloat($("rStop").value), target: parseFloat($("rTarget").value) };
+          var rr = plannedRR(tmp);
+          var risk = parseFloat($("rRisk").value), res = parseFloat($("rPnl").value);
+          var parts = [];
+          parts.push("Planned R:R " + (rr === null ? "— (enter entry, stop, target)" : "1 : " + rr.toFixed(2)));
+          if (!isNaN(res) && risk > 0) parts.push("Result " + signedR(res / risk));
+          $("rCalc").textContent = parts.join(" · ");
         }
-        var epct = s.passed ? 100 : Math.floor(s.progress);
-        if (!s.passed && epct >= 100) epct = 99;
-        var statusLine = a.pendingNumber ? "Evaluation · Purchase in progress Dec 1, 2026 — number pending" : "Evaluation · Active";
-        if (a.purchaseNote) statusLine = a.purchaseNote;
-        var renewalLabel = a.renewalDate ? formatDisplayDate(a.renewalDate) : "Jan 1, 2027";
-        var targetLabel = s.balOk && !s.daysOk ? "Balance target hit — needs " + (s.minDays - (a.daysTraded||0)) + " more day(s)" : (s.needed <= 0 ? "Passed" : money(s.needed));
-        return '<div class="eval-row"><span class="id">' + esc(a.id) + confirmChip(a) + '<span style="display:block;font-weight:400;font-size:.82rem;color:var(--ink-soft);">'+esc(statusLine)+'</span><span style="display:inline-block;margin-top:5px;background:var(--green-bg);color:var(--green);border:1px solid var(--green);border-radius:99px;padding:2px 8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">Active</span></span>' +
-          '<span class="fig">Balance <b>' + money(a.balance) + "</b></span>" +
-          '<span class="fig">Renews <b>' + esc(renewalLabel) + '</b><span style="display:block;font-size:.78rem;">Monthly billing deadline</span></span>' +
-          '<span class="fig">To target (+'+money(R.evalTarget - R.startBalance,0)+') <b class="' + (s.balOk ? "good" : "") + '">' + targetLabel + "</b></span>" +
-          '<span class="fig">Cushion above floor ' + money(s.floor) + ' ($'+(R.evalDrawdown)+' intraday trail): <b class="' + (s.cushion < 500 ? "warn" : "") + '">' + money(s.cushion) + "</b></span>" +
-          '<span class="fig">' + (s.minDays > 0 ? 'Days traded <b>' + (a.daysTraded || 0) + " / " + s.minDays + " min</b>" : 'Pass rule <b>1-day pass (promotion) — profit target only</b>') + "</span>" +
-          '<div class="eval-progress payout-progress' + (s.passed ? " done" : "") + '" style="background:transparent;border:none;padding:0;">' +
-            '<div class="pp-top"><span class="pp-label">To ' + money(R.evalTarget, 0) + ' target</span><span class="pp-pct">' + epct + '%</span></div>' +
-            '<div class="pp-bar" role="progressbar" aria-valuenow="' + epct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to evaluation target for ' + esc(a.id) + '"><div class="pp-fill" style="width:' + epct + '%"></div></div>' +
-          "</div>" +
-          '<span class="actions">' +
-            '<button class="btn ghost small" data-action="editid" data-id="' + esc(a.id) + '">Edit number</button>' +
-            '<button class="btn small" data-action="editbal" data-id="' + esc(a.id) + '">Update</button>' +
-            '<button class="btn gold small" data-action="promote" data-id="' + esc(a.id) + '">Passed → Funded</button>' +
-            '<button class="btn danger small" data-action="remove" data-id="' + esc(a.id) + '">Remove</button>' +
-          "</span></div>";
+        ["rEntry", "rStop", "rTarget", "rRisk", "rPnl"].forEach(function (id) { $(id).addEventListener("input", updCalc); });
+        updCalc();
+        $("modalSave").textContent = isEdit ? "Save trade" : "Save trade";
+        $("modalSave").onclick = function () {
+          var rep = $("mReport");
+          var entry = parseFloat($("rEntry").value), stop = parseFloat($("rStop").value), target = parseFloat($("rTarget").value);
+          var risk = parseFloat($("rRisk").value), result = parseFloat($("rPnl").value);
+          if (!$("rLevel").value) { rep.textContent = "Pick the level faded."; rep.className = "report show err"; return; }
+          if (isNaN(entry) || isNaN(stop) || isNaN(target)) { rep.textContent = "Enter entry, stop and target prices."; rep.className = "report show err"; return; }
+          if (isNaN(risk) || risk <= 0) { rep.textContent = "Enter the risk $ per account (default 125)."; rep.className = "report show err"; return; }
+          if (isNaN(result)) { rep.textContent = "Enter the result $ per account."; rep.className = "report show err"; return; }
+          var obj = trade || { id: "rev-" + Date.now(), posted: false };
+          obj.date = $("rDate").value || todayStr();
+          obj.direction = $("rDir").value;
+          obj.level = $("rLevel").value;
+          obj.note = $("rNote").value.trim();
+          obj.entry = entry; obj.stop = stop; obj.target = target; obj.risk = risk; obj.result = result;
+          if (!isEdit) { state.testTrades = state.testTrades || []; state.testTrades.push(obj); }
+          var postedN = 0;
+          var postBox = $("rPost");
+          if (postBox && postBox.checked && !obj.posted) { postedN = postTradeToLucid(obj); obj.posted = true; }
+          save(); render(); closeModal();
+          toast("Test trade saved — " + signedMoney(result) + " (" + signedR(result / risk) + ")" + (postedN ? " · posted to " + postedN + " Lucid account(s)" : ""));
+        };
+      }
+      function reversalDeleteDialog(trade) {
+        openModal("<h3>Delete test trade?</h3><p class='hint'>" + esc(formatDisplayDate(trade.date)) + " · " + esc(trade.level || "") + " · " + signedMoney(parseFloat(trade.result) || 0) +
+          ". This removes the log entry only — Lucid account balances and day entries are not changed.</p>" +
+          '<div class="modal-actions"><button class="btn ghost" data-close="1">Keep it</button>' +
+          '<button class="btn danger" id="modalSave">Delete entry</button></div>');
+        $("modalSave").onclick = function () {
+          state.testTrades = (state.testTrades || []).filter(function (x) { return x.id !== trade.id; });
+          save(); render(); closeModal(); toast("Test trade deleted — balances untouched");
+        };
       }
 
       /* ---------------- modal plumbing ---------------- */
@@ -1395,10 +1433,9 @@
 
       /* ---------------- dialogs ---------------- */
       function addAccountDialog() {
-        openModal("<h3>Add account</h3><p class='hint'>One account. Choose the account type — Apex Legacy 50K, FTMO Futures Growth 50K, or FTMO Futures Pro 50K. For a bulk buy, use Bulk add instead.</p>" +
+        openModal("<h3>Add account</h3><p class='hint'>One funded account — the tracker tracks funded accounts only. Choose the firm / program, then enter the account ID, balance and peak. For a bulk buy, use Bulk add instead.</p>" +
           '<div class="report" id="mReport"></div>' +
-          '<div class="field"><label>Account type — Firm / program</label><select id="mFirm">' + firmOptions("apex") + "</select></div>" +
-          '<div class="field"><label>Stage</label><select id="mStage"><option value="funded">Funded</option><option value="eval">Evaluation</option></select></div>' +
+          '<div class="field"><label>Firm / program</label><select id="mFirm">' + firmOptions("apex") + "</select></div>" +
           '<div class="field"><label>Account ID</label><input id="mId" type="text" autocomplete="off" /></div>' +
           '<div class="form-grid"><div class="field"><label>Current balance ($)</label><input id="mBal" type="number" step="0.01" value="50000" /></div>' +
           '<div class="field"><label>Peak balance ($) — blank = balance</label><input id="mPeak" type="number" step="0.01" /></div></div>' +
@@ -1408,7 +1445,7 @@
           var rep = $("mReport");
           if (!id) { rep.textContent = "Enter an account ID."; rep.className = "report show err"; return; }
           if (findAccount(id)) { rep.textContent = "That account ID is already on the board."; rep.className = "report show err"; return; }
-          var firm = $("mFirm").value, stage = $("mStage").value;
+          var firm = $("mFirm").value, stage = "funded";
           var bal = parseFloat($("mBal").value);
           if (isNaN(bal)) { rep.textContent = "Enter a valid balance."; rep.className = "report show err"; return; }
           var peak = parseFloat($("mPeak").value);
@@ -1420,16 +1457,15 @@
       }
 
       function bulkAddDialog() {
-        openModal("<h3>Bulk add accounts</h3><p class='hint'>Shared firm, program and stage for the whole batch. Paste one account ID per line — or <b>ID, balance</b> per line when balances differ. Duplicates are flagged and skipped, never double-added.</p>" +
+        openModal("<h3>Bulk add accounts</h3><p class='hint'>Shared firm and program for the whole batch — every account is added as a funded account. Paste one account ID per line — or <b>ID, balance</b> per line when balances differ. Duplicates are flagged and skipped, never double-added.</p>" +
           '<div class="report" id="mReport"></div>' +
           '<div class="field"><label>Firm / program</label><select id="mFirm">' + firmOptions("apex") + "</select></div>" +
-          '<div class="form-grid"><div class="field"><label>Stage</label><select id="mStage"><option value="funded">Funded</option><option value="eval">Evaluation</option></select></div>' +
-          '<div class="field"><label>Default balance ($) if a line has none</label><input id="mBal" type="number" step="0.01" value="50000" /></div></div>' +
-          '<div class="field"><label>Account IDs — one per line</label><textarea id="mIds" placeholder="APEX-308175-82&#10;APEX-308175-83, 51250.40"></textarea></div>' +
+          '<div class="field"><label>Default balance ($) if a line has none</label><input id="mBal" type="number" step="0.01" value="50000" /></div>' +
+          '<div class="field"><label>Account IDs — one per line</label><textarea id="mIds" placeholder="ACCOUNT-001&#10;ACCOUNT-002, 51250.40"></textarea></div>' +
           actions("Close"), true);
         $("modalSave").textContent = "Add accounts";
         $("modalSave").onclick = function () {
-          var firm = $("mFirm").value, stage = $("mStage").value;
+          var firm = $("mFirm").value, stage = "funded";
           var defBal = parseFloat($("mBal").value); if (isNaN(defBal)) defBal = state.rulesByFirm[firm].startBalance;
           var lines = $("mIds").value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
           var rep = $("mReport");
@@ -1482,15 +1518,10 @@
         a.days.push({ date: dstr, pnl: pnl });
         a.balance = Math.round((a.balance + pnl) * 100) / 100;
         if (a.balance > a.peak) a.peak = a.balance;
-        if (a.stage === "eval") a.daysTraded = (a.daysTraded || 0) + 1;
         if (isFTMO(a)) {
           var R = rules(a);
           var failReason = null;
-          if (a.stage === "eval") {
-            if (R.evalDailyLossLimit > 0 && pnl <= -R.evalDailyLossLimit) failReason = "Hard daily loss limit hit (" + (pnl < 0 ? "−" + money(-pnl) : money(pnl)) + " on " + dstr + ") — evaluation failed";
-          } else {
-            if (R.fundedDailyLossHard && R.fundedDailyLossLimit > 0 && pnl <= -R.fundedDailyLossLimit) failReason = "Hard daily loss limit hit (" + (pnl < 0 ? "−" + money(-pnl) : money(pnl)) + " on " + dstr + ") — funded account terminated";
-          }
+          if (R.fundedDailyLossHard && R.fundedDailyLossLimit > 0 && pnl <= -R.fundedDailyLossLimit) failReason = "Hard daily loss limit hit (" + (pnl < 0 ? "−" + money(-pnl) : money(pnl)) + " on " + dstr + ") — funded account terminated";
           if (!failReason && floorBefore !== null && a.balance <= floorBefore) failReason = "Balance " + money(a.balance) + " hit the EOD trailing floor " + money(floorBefore) + " — account breached";
           if (failReason) { a.failed = true; a.failReason = failReason; a.failDate = dstr; }
           else {
@@ -1516,9 +1547,7 @@
       function firmDayDialog(firmKey) {
         var f = firmOf(firmKey);
         var list = state.accounts.filter(function (a) { return a.firm === firmKey && !a.failed && !a.excludeFromFleetConfirm; });
-        var fundedN = list.filter(function (a) { return a.stage === "funded"; }).length;
-        var evalN = list.length - fundedN;
-        openModal("<h3>Log day for all " + esc(f.name) + " accounts</h3><p class='hint'>Copy trade: this one amount posts to <b>all " + list.length + " " + esc(f.name) + " accounts</b> (" + fundedN + " funded" + (evalN ? " + " + evalN + " evaluations" : "") + ") — balances, peaks, day counts and checklists all update together. For a single account that differed, use “Correct single day” on its card instead.</p>" +
+        openModal("<h3>Log day for all " + esc(f.name) + " accounts</h3><p class='hint'>Copy trade: this one amount posts to <b>all " + list.length + " " + esc(f.name) + " accounts</b> (all funded) — balances, peaks, day counts and checklists all update together. For a single account that differed, use “Correct single day” on its card instead.</p>" +
           '<div class="report" id="mReport"></div>' +
           '<div class="form-grid"><div class="field"><label>Date</label><input id="mDate" type="date" value="' + todayStr() + '" /></div>' +
           '<div class="field"><label>Day P&amp;L for every ' + esc(f.name) + ' account ($) — tap Loss for a losing day</label>' + pnlFieldHtml("mPnl", "mPnlSign") + '</div></div>' +
@@ -1557,21 +1586,14 @@
 
       function editBalanceDialog(a) {
         var extra = "";
-        if (a.firm === "tradeify" && a.stage === "funded") {
+        if (a.firm === "tradeify") {
           extra = '<div class="field"><label>Winning days already banked this cycle (starting count)</label><input id="mWin" type="number" step="1" value="' + (a.winBase || 0) + '" /><div class="sub-hint">Winning-day count is not visible on Tradovate — confirm it on the Tradeify dashboard. Logged winning days add on top of this.</div></div>';
         }
-        if (isFTMO(a) && a.stage === "funded") {
+        if (isFTMO(a)) {
           extra = '<div class="form-grid"><div class="field"><label>Qualifying days already banked since last payout</label><input id="mWin" type="number" step="1" value="' + (a.winBase || 0) + '" /><div class="sub-hint">Logged qualifying days add on top of this.</div></div>' +
             '<div class="field"><label>Highest end-of-day balance ($)</label><input id="mEodPeak" type="number" step="0.01" value="' + (a.eodPeak !== undefined ? a.eodPeak : a.balance) + '" /><div class="sub-hint">Drives the EOD trailing floor — intraday peaks do not count.</div></div></div>';
         }
-        if (a.stage === "eval" && isFTMO(a)) {
-          extra = '<div class="form-grid"><div class="field"><label>Days traded so far</label><input id="mDays" type="number" step="1" value="' + (a.daysTraded || 0) + '" /></div>' +
-            '<div class="field"><label>Highest end-of-day balance ($)</label><input id="mEodPeak" type="number" step="0.01" value="' + (a.eodPeak !== undefined ? a.eodPeak : a.balance) + '" /><div class="sub-hint">Drives the EOD trailing floor — intraday peaks do not count.</div></div></div>';
-        } else if (a.stage === "eval") {
-          extra = '<div class="form-grid"><div class="field"><label>Days traded so far</label><input id="mDays" type="number" step="1" value="' + (a.daysTraded || 0) + '" /></div>' +
-            '<div class="field"><label>Renewal date</label><input id="mRenewal" type="date" value="' + esc(a.renewalDate || "2027-01-01") + '" /><div class="sub-hint">Monthly billing deadline — Jan 1, 2027 for this batch.</div></div></div>';
-        }
-        openModal("<h3>" + (a.stage === "eval" ? "Update evaluation" : "Edit balance") + " — " + esc(a.id) + "</h3>" +
+        openModal("<h3>Edit balance — " + esc(a.id) + "</h3>" +
           "<p class='hint'>Set the balance to match the firm dashboard. Peak drives the trailing drawdown floor.</p>" +
           '<div class="report" id="mReport"></div>' +
           '<div class="form-grid"><div class="field"><label>Balance ($)</label><input id="mBal" type="number" step="0.01" value="' + a.balance + '" /></div>' +
@@ -1643,26 +1665,6 @@
         };
       }
 
-      function promoteDialog(a) {
-        var R = rules(a);
-        openModal("<h3>Passed → Funded — " + esc(a.id) + "</h3><p class='hint'>The evaluation is removed and replaced with the new funded account ID the firm issues.</p>" +
-          '<div class="report" id="mReport"></div>' +
-          '<div class="field"><label>New funded account ID</label><input id="mNewId" type="text" autocomplete="off" /></div>' +
-          '<div class="field"><label>Funded starting balance ($)</label><input id="mBal" type="number" step="0.01" value="' + R.startBalance + '" /></div>' +
-          actions());
-        $("modalSave").onclick = function () {
-          var nid = $("mNewId").value.trim(), rep = $("mReport");
-          if (!nid) { rep.textContent = "Enter the new funded account ID."; rep.className = "report show err"; return; }
-          if (findAccount(nid)) { rep.textContent = "That ID is already on the board."; rep.className = "report show err"; return; }
-          var bal = parseFloat($("mBal").value); if (isNaN(bal)) bal = R.startBalance;
-          state.accounts = state.accounts.filter(function (x) { return x.id !== a.id; });
-          var na = acct(nid, a.firm, "funded", bal, Math.max(R.startBalance, bal));
-          na.cycleStart = R.startBalance;
-          state.accounts.push(na);
-          save(); render(); closeModal(); toast(a.id + " promoted to funded " + nid);
-        };
-      }
-
       function removeDialog(a) {
         openModal("<h3>Remove " + esc(a.id) + "?</h3><p class='hint'>This deletes the account and its logged days and payouts from this browser. Export a backup first if you might need it.</p>" +
           '<div class="modal-actions"><button class="btn ghost" data-close="1">Keep it</button>' +
@@ -1682,13 +1684,19 @@
         var action = btn.getAttribute("data-action");
         if (action === "rules") { rulesDialog(btn.getAttribute("data-firm")); return; }
         if (action === "firmday") { firmDayDialog(btn.getAttribute("data-firm")); return; }
+        if (action === "addrev") { reversalDialog(null); return; }
+        if (action === "revEdit" || action === "revDel") {
+          var tr = findTrade(btn.getAttribute("data-revid"));
+          if (!tr) return;
+          if (action === "revEdit") reversalDialog(tr); else reversalDeleteDialog(tr);
+          return;
+        }
         var a = findAccount(btn.getAttribute("data-id"));
         if (!a) return;
         if (action === "addday") addDayDialog(a);
         else if (action === "editid") editIdDialog(a);
         else if (action === "editbal") editBalanceDialog(a);
         else if (action === "payout") payoutDialog(a);
-        else if (action === "promote") promoteDialog(a);
         else if (action === "remove") removeDialog(a);
       });
       /* ---------------- fleet (copy-trade) day entry ---------------- */
@@ -1704,11 +1712,9 @@
         var el = $("fleetCount"); if (!el) return;
         var list = state.accounts.filter(function (a) { return !a.failed && !a.excludeFromFleetConfirm; });
         var laneN = state.accounts.filter(function (a) { return a.excludeFromFleetConfirm && !a.failed; }).length;
-        var fundedN = list.filter(function (a) { return a.stage === "funded"; }).length;
-        var evalN = list.length - fundedN;
         el.textContent = !list.length
-          ? "No active fleet accounts in the tracker yet."
-          : "Will post to " + list.length + " fleet account" + (list.length === 1 ? "" : "s") + " — " + fundedN + " funded" + (evalN ? " + " + evalN + " evaluations" : "") +
+          ? "No funded fleet accounts in the tracker yet."
+          : "Will post to " + list.length + " funded fleet account" + (list.length === 1 ? "" : "s") +
             (laneN ? " · " + laneN + " test-lane account" + (laneN === 1 ? "" : "s") + " excluded — logged separately" : "");
         var btn = $("btnFleetApply"); if (btn) btn.disabled = !list.length;
       }
@@ -1731,7 +1737,7 @@
         var applyBtn = $("btnFleetApply");
         if (applyBtn) applyBtn.addEventListener("click", function () {
           var targets = state.accounts.filter(function (a) { return !a.failed && !a.excludeFromFleetConfirm; });
-          if (!targets.length) { fleetReportMsg("No active accounts in the tracker yet.", true); return; }
+          if (!targets.length) { fleetReportMsg("No funded accounts in the tracker yet.", true); return; }
           var date = ($("fleetDate") && $("fleetDate").value) || todayStr();
           var masterRaw = $("fleetPnl").value.trim();
           var master = masterRaw === "" ? NaN : parseFloat(masterRaw);
@@ -1774,21 +1780,24 @@
           try {
             var parsed = JSON.parse(String(reader.result));
             if (!parsed || !Array.isArray(parsed.accounts) || !parsed.rulesByFirm) throw new Error("bad file");
+            /* Pre-wipe backups (older data version) are rejected outright — importing
+               one must never resurrect the cleared accounts, days or test log. */
+            if (parsed.dataVersion !== DATA_VERSION) {
+              toast("That backup is from before the fresh start and cannot be imported");
+              return;
+            }
             state = parsed;
             state.dataVersion = DATA_VERSION;
-            /* Strip the deleted old fleet and the spent $2,000 seed from any older backup */
             delete state.archived;
-            state.bankedSeed = BANKED_SEED;
+            if (state.bankedSeed === undefined) state.bankedSeed = BANKED_SEED;
             if (!state.goal) state.goal = GOAL;
             FIRMS.forEach(function (f) {
               state.rulesByFirm[f.key] = Object.assign({}, DEFAULT_RULES[f.key], state.rulesByFirm[f.key] || {});
             });
-            if (!state.oneDayPassMigrated) {
-              if (state.rulesByFirm.apex) state.rulesByFirm.apex.evalMinDays = 0;
-              state.oneDayPassMigrated = true;
-            }
+            state.accounts = state.accounts.filter(function (a) { return a.stage !== "eval"; });
             state.accounts.forEach(function (a) {
               if (!a.firm) a.firm = "apex";
+              if (!a.stage) a.stage = "funded";
               if (!a.days) a.days = []; if (!a.payouts) a.payouts = [];
               if (a.cycleStart === undefined) a.cycleStart = state.rulesByFirm[a.firm].startBalance;
               if (a.seedBiggest === undefined) a.seedBiggest = 0;
@@ -1798,42 +1807,8 @@
               if (a.failed === undefined) a.failed = false;
               if (a.failReason === undefined) a.failReason = "";
               if (a.failDate === undefined) a.failDate = "";
-              (a.payouts || []).forEach(function (p) { if (p.date && p.date < "2026-12-01") p.preRebuild = true; });
             });
-            if (!state.ftmoSeeded) {
-              REAL_FTMO_IDS.forEach(function (id) {
-                var exists = state.accounts.some(function (x) { return x.id === id; });
-                if (!exists) state.accounts.push(ftmoSeedAccount(id));
-              });
-              state.ftmoSeeded = true;
-            }
-            if (!state.survivorsSeeded) {
-              buildSurvivorAccounts().forEach(function (sa) {
-                var exists = state.accounts.some(function (x) { return x.id === sa.id; });
-                if (!exists) state.accounts.push(sa);
-              });
-              state.survivorsSeeded = true;
-            }
-            if (!state.lucidSeeded) {
-              buildLucidAccounts().forEach(function (sa) {
-                var exists = state.accounts.some(function (x) { return x.id === sa.id; });
-                if (!exists) state.accounts.push(sa);
-              });
-              state.lucidSeeded = true;
-            }
-            if (!state.lucidDashboardConfirmed) {
-              trueUpLucidAccounts(state.accounts);
-              state.lucidDashboardConfirmed = true;
-            }
-            if (!state.apexDashboardConfirmed) {
-              trueUpApexAccounts(state.accounts);
-              state.apexDashboardConfirmed = true;
-            }
-            if (!state.tradovateTrueUp) {
-              trueUpApexAccounts(state.accounts);
-              trueUpTradeifyAccounts(state.accounts);
-              state.tradovateTrueUp = true;
-            }
+            if (!Array.isArray(state.testTrades)) state.testTrades = [];
             save(); render(); toast("Backup imported");
           } catch (err) { toast("That file could not be imported"); }
         };
