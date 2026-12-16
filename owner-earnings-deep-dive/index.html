@@ -125,7 +125,7 @@ footer p{max-width:80ch}
 <main class="band" id="main"><div class="wrap">
 
 <section id="pub" class="stack" hidden>
-  <p class="note">Sample figures for a made-up company, in $ millions. Replace them with your own; everything is kept in this browser.</p>
+  <p class="note">Loaded: Costco Wholesale (COST), FY2021–FY2026 from SEC 10-K filings, in $ millions. Price $1,011.81 on Dec 15, 2026. Cash includes short-term investments; lease is operating leases only. Everything is kept in this browser.</p>
   <div class="row2">
     <div class="card"><h2>Company and balance sheet</h2>
       <div class="fields">
@@ -252,7 +252,7 @@ footer p{max-width:80ch}
   <p class="note" id="log-msg" aria-live="polite"></p>
   <textarea id="log-csv" hidden aria-label="Log as CSV"></textarea>
   <div id="log"></div>
-  <div class="actions"><button class="btn small" type="button" id="reset">Reset this tab to the sample</button></div>
+  <div class="actions"><button class="btn small" type="button" id="reset">Reset this tab to defaults</button></div>
 </section>
 </div></main>
 
@@ -356,28 +356,27 @@ pvt(p){const t=p.tax/100,r=p.r/100,g=p.g/100,R=p.R/100,H=p.hist.map(y=>({yr:y.yr
 };
 
 
-const KEY='owner-earnings-valuation-v2',OLD='owner-earnings-valuation-v1';
+const KEY='owner-earnings-valuation-v3',OLD='owner-earnings-valuation-v2',OLD1='owner-earnings-valuation-v1';
 const HQ={pub:['I can explain how it makes money in two sentences.','It will look much the same in 10 years.','It has a durable edge: pricing power, brand, low cost, network or switching costs.','Management is honest and allocates capital well.','I\'d be glad to own it if the market closed for 10 years.'],
  pvt:['It runs without the current owner.','No customer is more than 15% of sales.','Tax returns match the books for every year shown.','I understand why customers choose it over competitors.','It will still earn this money in 10 years.']};
 const PH=[['rev','Revenue'],['ebit','Operating income'],['ni','Net income'],['int','Interest expense'],['da','Depreciation and amortization'],['capex','Total capex'],['sbc','Stock-based comp'],['cfo','Cash from operations'],['ic','Invested capital'],['ppe','Net PP&E'],['sh','Diluted shares (millions)'],['mc','Maintenance capex']];
 const hrow=a=>({yr:a[0],rev:a[1],ebit:a[2],ni:a[3],da:a[4],capex:a[5],sbc:a[6],cfo:a[7],ic:a[8],sh:a[9],int:a[10],ppe:a[11],mc:''});
 const EX={mode:'pub',log:[],
- pub:{name:'Example Co',price:85,shares:200,cash:600,debt:1800,lease:300,mino:0,pref:0,tax:25,r:10,mos:30,n:10,maint:'da',daFactor:100,basis:'lower',norm:'margin',term:'roic',
-  hist:[[2020,8000,1360,900,260,380,40,1180,7000,205,80,3200],[2021,8400,1450,960,270,400,42,1250,7200,204,78,3350],[2022,8900,1540,1020,285,420,45,1330,7450,203,76,3550],[2023,9300,1600,1060,295,445,47,1370,7700,202,74,3720],[2024,9900,1720,1140,310,470,50,1460,7950,201,72,3950],[2025,10500,1830,1210,325,495,52,1560,8250,200,70,4200]].map(hrow),
+ pub:{name:'Costco Wholesale (COST)',price:1011.81,shares:444.4,cash:21301,debt:6162,lease:2606,mino:0,pref:0,tax:24.7,r:10,mos:30,n:10,maint:'da',daFactor:100,basis:'lower',norm:'margin',term:'roic',
+  hist:[[2021,195929,6708,5007,1781,3588,665,8958,28433,444.3,171,23492],[2022,226954,7793,5844,1900,3891,724,7392,29925,444.8,158,24646],[2023,242290,8114,6292,2077,4323,774,11068,34162,444.5,160,26684],[2024,254453,9285,7367,2237,4710,818,11339,32073,444.8,169,29032],[2025,275235,10383,8099,2426,5498,860,13335,37620,444.8,154,31909],[2026,303154,11685,9226,2674,6435,924,15817,44571,444.4,145,35633]].map(hrow),
   sc:[{name:'Bear',adj:-10,g:2,R:12,gt:2,w:25},{name:'Base',adj:0,g:6,R:20,gt:3,w:50},{name:'Bull',adj:5,g:9,R:25,gt:3,w:25}],hard:[null,null,null,null,null]},
  pvt:{name:'Example shop',price:750000,basis:'sde',hist:[{yr:2023,rev:1150000,e:232000},{yr:2024,rev:1210000,e:241000},{yr:2025,rev:1260000,e:250000}],norm:'margin',
   adds:[['Owner vehicle run through the business',12000],['One-time legal fees',8000]],mgr:90000,maint:15000,tax:25,r:15,R:20,g:2,mos:25,bp:60,br:8,by:10,sp:20,sr:6,sy:5,close:0,hard:[null,null,null,null,null]}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=get(KEY);
-if(!S||!S.pub||!S.pvt){S=clone(EX);const o=get(OLD);
- if(o&&o.pub&&o.pvt){const a=o.pub,b=o.pvt;
-  Object.assign(S.pub,{name:a.name,price:a.price,shares:a.shares,r:a.r,mos:a.mos,n:a.n,cash:0,debt:0,lease:0,mino:0,pref:0,maint:a.maintAuto?'da':'manual',norm:'latest',
-   hist:[{yr:new Date().getFullYear()-1,rev:'',ebit:'',ni:a.ni,da:a.da,capex:a.capex,sbc:a.sbc,cfo:'',ic:'',sh:a.shares,int:'',ppe:'',mc:a.maint}],
-   sc:[{name:'Bear',adj:-10,g:Math.max(0,a.g-4),R:12,gt:Math.min(2,a.gt),w:25},{name:'Base',adj:0,g:a.g,R:20,gt:a.gt,w:50},{name:'Bull',adj:5,g:a.g+3,R:25,gt:a.gt,w:25}]});
+if(!S||!S.pub||!S.pvt){S=clone(EX);const o2=get(OLD);
+ if(o2&&o2.pvt){S.pvt=o2.pvt;if(Array.isArray(o2.log))S.log=o2.log;S.mode=o2.mode==='pvt'?'pvt':'pub';S.migrated=true}
+ else{const o=get(OLD1);
+ if(o&&o.pvt){const b=o.pvt;
   Object.assign(S.pvt,{name:b.name,price:b.price,basis:b.basis,adds:b.adds,mgr:b.mgr,maint:b.maint,g:b.g,mos:b.mos,r:Math.round(b.r*0.75*10)/10,norm:'latest',
    hist:[{yr:new Date().getFullYear()-1,rev:'',e:b.base}],bp:b.bp,br:b.br,by:b.by,sp:b.sp,sr:b.sr,sy:b.sy,close:b.close||0});
-  S.mode=o.mode==='pvt'?'pvt':'pub';S.migrated=true}}
+  S.mode=o.mode==='pvt'?'pvt':'pub';S.migrated=true}}}
 for(const m of['pub','pvt'])S[m]=Object.assign(clone(EX[m]),S[m]);if(!Array.isArray(S.log))S.log=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);

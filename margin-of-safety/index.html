@@ -62,7 +62,7 @@
   <header>
     <h1>Buffett Margin of Safety &amp; Reverse DCF Calculator</h1>
     <p class="sub">Owner-earnings valuation for a public stock or a private business. Everything calculates live, on this device only.</p>
-    <span class="sample">Sample data: “Example Holdings Inc.” — replace with your real numbers</span>
+    <span class="sample">Loaded: Costco Wholesale (COST) — FY2026 10-K figures (year ended Aug 30, 2026), price $1,011.81 on Dec 15, 2026. Capex is total capex (maintenance proxy); cash includes short-term investments; debt excludes lease liabilities.</span>
   </header>
 
   <div id="msg" class="msg" role="alert"></div>
@@ -82,10 +82,10 @@
       <select id="currency"><option value="CAD">CAD</option><option value="USD" selected>USD</option></select>
 
       <label for="price" id="priceLabel">Current market cap</label>
-      <input id="price" type="number" inputmode="decimal" step="any" value="1200000000">
+      <input id="price" type="number" inputmode="decimal" step="any" value="448362706612">
       <div id="sharesWrap" class="hide">
         <label for="shares">Shares outstanding <span class="hint">(financials below stay as company totals)</span></label>
-        <input id="shares" type="number" inputmode="decimal" step="any" value="25000000">
+        <input id="shares" type="number" inputmode="decimal" step="any" value="443129349">
       </div>
 
       <div id="basisWrap" class="hide">
@@ -97,18 +97,18 @@
         </select>
       </div>
       <label for="earnings" id="earningsLabel">Net income</label>
-      <input id="earnings" type="number" inputmode="decimal" step="any" value="85000000">
+      <input id="earnings" type="number" inputmode="decimal" step="any" value="9226000000">
       <label for="da">Depreciation &amp; amortization (+) <span class="hint" id="daHint"></span></label>
-      <input id="da" type="number" inputmode="decimal" step="any" value="20000000">
+      <input id="da" type="number" inputmode="decimal" step="any" value="2674000000">
       <label for="capex">Maintenance CapEx (−)</label>
-      <input id="capex" type="number" inputmode="decimal" step="any" value="15000000">
+      <input id="capex" type="number" inputmode="decimal" step="any" value="6435000000">
       <div id="sbcWrap">
         <label for="sbc">Stock-based compensation (−) <span class="hint">public only</span></label>
-        <input id="sbc" type="number" inputmode="decimal" step="any" value="5000000">
+        <input id="sbc" type="number" inputmode="decimal" step="any" value="924000000">
       </div>
       <div class="row">
-        <div><label for="cash">Cash &amp; equivalents (+)</label><input id="cash" type="number" inputmode="decimal" step="any" value="50000000"></div>
-        <div><label for="debt">Total debt (−)</label><input id="debt" type="number" inputmode="decimal" step="any" value="120000000"></div>
+        <div><label for="cash">Cash &amp; equivalents (+)</label><input id="cash" type="number" inputmode="decimal" step="any" value="21301000000"></div>
+        <div><label for="debt">Total debt (−)</label><input id="debt" type="number" inputmode="decimal" step="any" value="6162000000"></div>
       </div>
     </section>
 
@@ -199,7 +199,7 @@ if (typeof window !== "undefined") window.__mosCalc = {baseOwnerEarnings:baseOwn
   if (typeof document === "undefined") return;
   var $ = function(id){ return document.getElementById(id); };
   var state = {mode:"public", scope:"total"};
-  var DEFAULTS = {currency:"USD",price:1200000000,shares:25000000,basis:"ebitda",earnings:85000000,da:20000000,capex:15000000,sbc:5000000,cash:50000000,debt:120000000,g1:8,g2:5,gt:2.5,hurdle:12,mos:30};
+  var DEFAULTS = {currency:"USD",price:448362706612,shares:443129349,basis:"ebitda",earnings:9226000000,da:2674000000,capex:6435000000,sbc:924000000,cash:21301000000,debt:6162000000,g1:8,g2:5,gt:2.5,hurdle:12,mos:30};
   var lastSummary = "";
 
   function num(id){ var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
