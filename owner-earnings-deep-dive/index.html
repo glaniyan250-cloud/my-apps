@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Earnings Deep Dive</title>
+<meta name="claude:search" content="A Buffett-style valuation workbench for public stocks and private business purchases. Enter several years of figures to get normalized owner earnings, a quality screen and a too-hard checklist, then value the business with growth charged for its reinvestment, debt and cash bridged to equity, bear, base and bull cases, a reverse DCF, a sensitivity grid and a margin-of-safety buy price. Private mode adds SDE or EBITDA add-backs, taxes, bank and seller-note financing and a saved valuation log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12323f);--ink:light-dark(#13242e,#e4eef1);--soft:light-dark(#4d5f68,#9fb4bc);
+--brown:light-dark(#a8551b,#e09a62);--mag:light-dark(#d6127e,#ff5aa8);--line:light-dark(#d9d6c4,#24414e);--panel:light-dark(#ffffff,#112631);
+--buy:light-dark(#9fd3e0,#1f6276);--fair:light-dark(#ecd6bd,#5a4330);--over:light-dark(#f6c4dd,#5c2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sea)}
+h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 6px}
+h2{font-weight:800;font-size:22px;line-height:1.15;margin:0 0 10px}
+h3{font-weight:600;font-size:16px;margin:16px 0 8px;color:var(--brown)}
+p{margin:0 0 10px}
+.sub{color:var(--soft);max-width:68ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tabs button,.btn{font:600 16px Overpass,sans-serif;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true],.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.small{min-height:40px;padding:6px 14px;font-size:15px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin-top:22px}
+.fig b{display:block;font-weight:800;font-size:clamp(28px,4.2vw,42px);line-height:1.05}
+.fig span{color:var(--soft);font-size:14px}
+.fig.price b{color:var(--mag)}
+.say{font-size:18px;font-weight:600;margin:18px 0 0;max-width:72ch}
+.meter{position:relative;height:64px;margin:26px 0 8px}
+.meter .zones{position:absolute;inset:18px 0 18px 0;display:flex;border-radius:6px;overflow:hidden}
+.meter .zones i{display:block;height:100%}
+.meter .mk{position:absolute;top:0;bottom:0;width:0;border-left:3px solid var(--ink)}
+.meter .mk.p{border-color:var(--mag);border-left-width:4px}
+.meter .mk em{position:absolute;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;transform:translateX(-50%)}
+.meter .mk.p em{color:var(--mag);top:-6px}
+.meter .mk.v em,.meter .mk.b em,.meter .mk.r em{bottom:-8px}
+.meter .mk.r{border-left:2px dashed var(--soft)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,28px);align-items:start}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:clamp(16px,2.5vw,28px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.fields .full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:4px}
+input,select{width:100%;font:16px Overpass,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.note{font-size:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.lines td{padding:7px 0;border-bottom:1px solid var(--line)}
+.lines td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+.lines tr.tot td{border-bottom:2px solid var(--ink);font-weight:800}
+.hist{font-size:15px}
+.hist th,.hist td{padding:4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.hist th[scope=row]{text-align:left;font-weight:600;color:var(--soft);font-size:14px;padding-right:10px;position:sticky;left:0;background:var(--panel);z-index:1}
+.hist input{min-width:92px;text-align:right;padding:8px}
+.hist thead input{font-weight:800;text-align:center}
+.hist td.out{text-align:right;padding:8px;font-weight:600}
+.hist tr.sep th,.hist tr.sep td{border-top:2px solid var(--ink)}
+.sc input{min-width:80px;text-align:right}
+.sc th,.sc td{padding:4px;border-bottom:1px solid var(--line)}
+.sc thead th{font-weight:800;text-align:center}
+.sc th[scope=row]{text-align:left;font-weight:600;color:var(--soft);font-size:14px;padding-right:10px}
+.sc td.out{text-align:right;font-weight:800;padding:8px;white-space:nowrap}
+.qual{list-style:none;margin:0;padding:0}
+.qual li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.qual small{grid-column:1/-1;color:var(--soft);font-size:14px}
+.qual b{white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 10px;margin-left:8px}
+.tag.pass{background:var(--buy)}.tag.warn{background:var(--fair)}.tag.fail{background:var(--over)}.tag.na{background:var(--line)}
+.hard{list-style:none;margin:0;padding:0}
+.hard li{padding:10px 0;border-bottom:1px solid var(--line)}
+.yn{display:flex;gap:8px;margin-top:6px}
+.yn label{margin:0;display:flex;align-items:center;justify-content:center;min-height:44px;min-width:72px;padding:0 14px;border:2px solid var(--line);border-radius:999px;color:var(--ink);font-size:15px;cursor:pointer}
+.yn input{position:absolute;opacity:0;width:1px;height:1px}
+.yn input:checked+span{font-weight:800}
+.yn label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.yn label:has(input:focus-visible){outline:3px solid var(--mag);outline-offset:2px}
+.sens{font-size:15px}
+.sens th,.sens td{padding:9px 8px;text-align:center;border:1px solid var(--bg);white-space:nowrap}
+.sens thead th,.sens tbody th{font-weight:600;color:var(--soft);font-size:13px}
+.sens tbody th{text-align:right}
+.sens td.buy{background:var(--buy)}.sens td.fair{background:var(--fair)}.sens td.over{background:var(--over)}
+.sens td.me{outline:2.5px solid var(--ink);outline-offset:-3px;font-weight:800}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft);margin-top:10px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.warn{background:var(--over);border-radius:8px;padding:12px 14px;font-weight:600;margin:12px 0 0}
+.bar{display:grid;grid-template-columns:10em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar div{height:14px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--brown)}
+.bar b{text-align:right}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.adds .ab{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:8px;margin-bottom:8px}
+.x{min-height:44px;min-width:44px;border:1.5px solid var(--line);background:transparent;color:var(--soft);border-radius:8px;font-size:20px;cursor:pointer}
+.log td,.log th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}
+.log th{color:var(--soft);font-size:13px;font-weight:600}
+textarea{width:100%;min-height:120px;font:14px ui-monospace,monospace;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+footer{border-top:1px solid var(--line)}
+footer p{max-width:80ch}
+[hidden]{display:none!important}
+@media(max-width:600px){table.log{font-size:13px}.log thead{display:none}.log tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.log td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.log td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft)}.bar{grid-template-columns:7.5em minmax(0,1fr) 5em}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Owner Earnings Deep Dive</h1>
+  <p class="sub">Value a stock or a private business the way Buffett does: normalized owner earnings, growth that has to pay for itself, a fixed hurdle rate, and a margin of safety before you buy.</p>
+  <div class="tabs" role="group" aria-label="What are you valuing">
+    <button id="t-pub" type="button">Public stock</button>
+    <button id="t-pvt" type="button">Private business</button>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <div class="meter" id="meter" aria-hidden="true"></div>
+  <p class="say" id="say"></p>
+</div></header>
+
+<main class="band" id="main"><div class="wrap">
+
+<section id="pub" class="stack" hidden>
+  <p class="note">Sample figures for a made-up company, in $ millions. Replace them with your own; everything is kept in this browser.</p>
+  <div class="row2">
+    <div class="card"><h2>Company and balance sheet</h2>
+      <div class="fields">
+        <div class="full"><label for="pub-name">Company</label><input id="pub-name" data-m="pub" data-k="name" type="text"></div>
+        <div><label for="pub-price">Share price $</label><input id="pub-price" data-m="pub" data-k="price" inputmode="decimal"></div>
+        <div><label for="pub-shares">Diluted shares today (millions)</label><input id="pub-shares" data-m="pub" data-k="shares" inputmode="decimal"></div>
+        <div><label for="pub-cash">Cash and investments</label><input id="pub-cash" data-m="pub" data-k="cash" inputmode="decimal"></div>
+        <div><label for="pub-debt">Total debt</label><input id="pub-debt" data-m="pub" data-k="debt" inputmode="decimal"></div>
+        <div><label for="pub-lease">Lease liabilities</label><input id="pub-lease" data-m="pub" data-k="lease" inputmode="decimal"></div>
+        <div><label for="pub-mino">Minority interests</label><input id="pub-mino" data-m="pub" data-k="mino" inputmode="decimal"></div>
+        <div class="full"><label for="pub-pref">Preferred shares</label><input id="pub-pref" data-m="pub" data-k="pref" inputmode="decimal"><p class="hint">Include only cash the business doesn't need to run. Debt, leases, minorities and preferred all rank ahead of your shares.</p></div>
+      </div>
+    </div>
+    <div class="card"><h2>Your rules</h2>
+      <div class="fields">
+        <div><label for="pub-r">Hurdle rate %</label><input id="pub-r" data-m="pub" data-k="r" inputmode="decimal"></div>
+        <div><label for="pub-mos">Margin of safety %</label><input id="pub-mos" data-m="pub" data-k="mos" inputmode="decimal"></div>
+        <div><label for="pub-n">Years of above-normal growth</label><input id="pub-n" data-m="pub" data-k="n" inputmode="numeric"></div>
+        <div><label for="pub-tax">Tax rate %</label><input id="pub-tax" data-m="pub" data-k="tax" inputmode="decimal"></div>
+        <div class="full"><label for="pub-maint">Maintenance capex</label><select id="pub-maint" data-m="pub" data-k="maint"><option value="da">Depreciation × a factor</option><option value="greenwald">Greenwald: capex minus what sales growth needed</option><option value="manual">Entered by year</option></select></div>
+        <div id="pub-daf-w"><label for="pub-daFactor">Factor on D&amp;A %</label><input id="pub-daFactor" data-m="pub" data-k="daFactor" inputmode="decimal"></div>
+        <div><label for="pub-basis">Owner earnings from</label><select id="pub-basis" data-m="pub" data-k="basis"><option value="lower">Lower of the two builds</option><option value="ni">Net income build</option><option value="cfo">Cash flow build</option></select></div>
+        <div class="full"><label for="pub-norm">Normalize by</label><select id="pub-norm" data-m="pub" data-k="norm"><option value="margin">Average margin × latest revenue</option><option value="avg">Average of the years</option><option value="latest">Latest year only</option></select></div>
+        <div class="full"><label for="pub-term">After the growth years, new capital earns</label><select id="pub-term" data-m="pub" data-k="term"><option value="roic">Each case's return on new capital</option><option value="hurdle">Only the hurdle rate (growth then adds nothing)</option></select><p class="hint">Pick the hurdle option when you doubt the moat lasts beyond the growth years.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><h2>History</h2>
+    <p class="note">Five to ten years, oldest first. A full cycle shows what a normal year looks like.</p>
+    <div class="scroll"><table class="hist" id="pub-hist"></table></div>
+    <div class="actions"><button class="btn small" type="button" data-addyr="pub">Add a year</button><button class="btn small" type="button" data-delyr="pub">Remove last year</button></div>
+    <h3>Owner earnings by year</h3>
+    <div class="scroll"><table class="hist" id="pub-derived"></table></div>
+  </div>
+
+  <div class="row2">
+    <div class="card"><h2>Quality screen</h2><ul class="qual" id="pub-qual"></ul></div>
+    <div class="card"><h2>Too-hard pile</h2><p class="note">Answer all five before the verdict shows. One no sends it to the too-hard pile.</p><ul class="hard" id="pub-hard"></ul></div>
+  </div>
+
+  <div class="card"><h2>Bear, base and bull</h2>
+    <div class="scroll"><table class="sc" id="pub-sc"></table></div>
+    <p class="hint">Growth costs money: to grow g a year at a return on new capital of ROIC, the business must reinvest g ÷ ROIC of its earnings. Growth only adds value when ROIC beats your hurdle.</p>
+  </div>
+
+  <div class="row2">
+    <div class="card" id="pub-bridge"></div>
+    <div class="stack" id="pub-side"></div>
+  </div>
+  <div class="card" id="pub-grid"></div>
+</section>
+
+<section id="pvt" class="stack" hidden>
+  <p class="note">Sample figures for a made-up shop. Replace them with your own; everything is kept in this browser.</p>
+  <div class="row2">
+    <div class="card"><h2>The deal</h2>
+      <div class="fields">
+        <div class="full"><label for="pvt-name">Business</label><input id="pvt-name" data-m="pvt" data-k="name" type="text"></div>
+        <div><label for="pvt-price">Asking price $</label><input id="pvt-price" data-m="pvt" data-k="price" inputmode="decimal"></div>
+        <div><label for="pvt-basis">Earnings measure</label><select id="pvt-basis" data-m="pvt" data-k="basis"><option value="sde">SDE</option><option value="ebitda">EBITDA</option></select></div>
+        <div id="pvt-mgr-w"><label for="pvt-mgr">Market pay to replace the owner $</label><input id="pvt-mgr" data-m="pvt" data-k="mgr" inputmode="decimal"></div>
+        <div><label for="pvt-maint">Maintenance capex $ a year</label><input id="pvt-maint" data-m="pvt" data-k="maint" inputmode="decimal"></div>
+        <div class="full"><p class="hint" id="pvt-basis-hint"></p></div>
+      </div>
+    </div>
+    <div class="card"><h2>Your rules</h2>
+      <div class="fields">
+        <div><label for="pvt-r">Hurdle rate after tax %</label><input id="pvt-r" data-m="pvt" data-k="r" inputmode="decimal"></div>
+        <div><label for="pvt-mos">Margin of safety %</label><input id="pvt-mos" data-m="pvt" data-k="mos" inputmode="decimal"></div>
+        <div><label for="pvt-tax">Tax rate %</label><input id="pvt-tax" data-m="pvt" data-k="tax" inputmode="decimal"></div>
+        <div><label for="pvt-g">Growth % a year, long run</label><input id="pvt-g" data-m="pvt" data-k="g" inputmode="decimal"></div>
+        <div><label for="pvt-R">Return on new capital %</label><input id="pvt-R" data-m="pvt" data-k="R" inputmode="decimal"></div>
+        <div><label for="pvt-norm">Normalize by</label><select id="pvt-norm" data-m="pvt" data-k="norm"><option value="margin">Average margin × latest revenue</option><option value="avg">Average of the years</option><option value="latest">Latest year only</option></select></div>
+        <div class="full"><p class="hint">The hurdle is after tax: a 20% pre-tax hurdle is about 15% after a 25% tax. An Alberta small business corporation pays about 11% on its first $500k of active income; use your accountant's rate.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card"><h2>History</h2>
+      <p class="note">Three to five years from tax returns, oldest first.</p>
+      <div class="scroll"><table class="hist" id="pvt-hist"></table></div>
+      <div class="actions"><button class="btn small" type="button" data-addyr="pvt">Add a year</button><button class="btn small" type="button" data-delyr="pvt">Remove last year</button></div>
+    </div>
+    <div class="card"><h2>Add-backs</h2>
+      <p class="note">One-time or personal costs that won't continue under you, as a normal yearly amount.</p>
+      <div class="adds" id="adds"></div>
+      <button class="btn small" type="button" id="add-line">Add a line</button>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card"><h2>Quality screen</h2><ul class="qual" id="pvt-qual"></ul></div>
+    <div class="card"><h2>Too-hard pile</h2><p class="note">Answer all five before the verdict shows. One no sends it to the too-hard pile.</p><ul class="hard" id="pvt-hard"></ul></div>
+  </div>
+
+  <div class="row2">
+    <div class="card" id="pvt-value"></div>
+    <div class="card" id="pvt-price-card"></div>
+  </div>
+
+  <div class="card"><h2>Financing</h2>
+    <div class="row2">
+      <div class="fields">
+        <div><label for="pvt-bp">Bank loan % of price</label><input id="pvt-bp" data-m="pvt" data-k="bp" inputmode="decimal"></div>
+        <div><label for="pvt-br">Bank rate %</label><input id="pvt-br" data-m="pvt" data-k="br" inputmode="decimal"></div>
+        <div class="full"><label for="pvt-by">Bank term, years</label><input id="pvt-by" data-m="pvt" data-k="by" inputmode="decimal"></div>
+        <div><label for="pvt-sp">Seller note % of price</label><input id="pvt-sp" data-m="pvt" data-k="sp" inputmode="decimal"></div>
+        <div><label for="pvt-sr">Seller note rate %</label><input id="pvt-sr" data-m="pvt" data-k="sr" inputmode="decimal"></div>
+        <div class="full"><label for="pvt-sy">Seller note term, years</label><input id="pvt-sy" data-m="pvt" data-k="sy" inputmode="decimal"></div>
+        <div class="full"><label for="pvt-close">Closing costs and working capital you add $</label><input id="pvt-close" data-m="pvt" data-k="close" inputmode="decimal"></div>
+      </div>
+      <div id="pvt-fin"></div>
+    </div>
+  </div>
+  <div class="card" id="pvt-grid"></div>
+</section>
+
+<section class="card" style="margin-top:clamp(16px,2.5vw,28px)">
+  <h2>Valuation log</h2>
+  <p class="note">Save a snapshot each time you value something. Look back in three to five years to see whether your hurdle and growth calls were too hopeful or too strict.</p>
+  <div class="actions"><button class="btn small solid" type="button" id="log-save">Save this valuation</button><button class="btn small" type="button" id="log-copy">Copy log as CSV</button></div>
+  <p class="note" id="log-msg" aria-live="polite"></p>
+  <textarea id="log-csv" hidden aria-label="Log as CSV"></textarea>
+  <div id="log"></div>
+  <div class="actions"><button class="btn small" type="button" id="reset">Reset this tab to the sample</button></div>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap note">
+  <p><b>Owner earnings.</b> Net income build: net income + D&amp;A − maintenance capex. Stock comp is already an expense in net income, so it isn't taken off twice. Cash build: operating cash flow − stock comp − maintenance capex, which also catches working capital. Interest is added back after tax so the value is for the whole business; debt and other claims are then taken off.</p>
+  <p><b>Growth.</b> Each year the business reinvests growth ÷ return on new capital of its earnings, and that reinvestment buys next year's growth. When return on new capital equals the hurdle, growth adds exactly nothing. A multiple equals 1 ÷ (rate − growth) only after that reinvestment is paid for, on next year's earnings; 1 ÷ rate holds only with no growth.</p>
+  <p><b>Limits.</b> Normalized earnings are treated as next year's run rate. Private taxes assume tax depreciation roughly equals maintenance capex, and loans are paid monthly with level payments. This is a thinking tool, not advice.</p>
+</div></footer>
+
+<script>
+{
+const V={
+avg:a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,
+sd(a){if(a.length<2)return null;const m=V.avg(a);return Math.sqrt(V.avg(a.map(x=>(x-m)**2)))},
+cagr:(a,b,n)=>a>0&&b>0&&n>0?(b/a)**(1/n)-1:null,
+// e1 = next year's owner earnings (normalized run-rate). Growth g for years 2..n, reinvestment g/R of earnings.
+// After year n: growth gt, return on new capital RT. FCF_t = e_t(1 - g_{t+1}/R_{t+1}): each year's reinvestment buys next year's growth.
+dcf(e1,r,g,n,R,gt,RT){n=Math.max(1,Math.round(n)||1);let s=0,e=e1;for(let t=1;t<=n;t++){if(t>1)e*=1+g;s+=e*(1-(t<n?g/R:gt/RT))/(1+r)**t}
+ const tv=e*(1+gt)*(1-gt/RT)/(r-gt)/(1+r)**n;return{total:s+tv,stage:s,tv}},
+solve(f,lo,hi,target){let a=f(lo)-target,b=f(hi)-target;if(!isFinite(a)||!isFinite(b))return null;
+ if(a>0&&b>0)return a<b?-Infinity:Infinity;if(a<0&&b<0)return a>b?-Infinity:Infinity;
+ const up=b>a;for(let i=0;i<120;i++){const m=(lo+hi)/2,v=f(m)-target;(v>0)===up?hi=m:lo=m}return(lo+hi)/2},
+amort(amt,rate,yrs){const o={pay:0,int:0,prin:0};if(amt<=0||yrs<=0)return o;const i=rate/12,k=Math.round(yrs*12),p=i?amt*i/(1-(1+i)**-k):amt/k;
+ let bal=amt;for(let m=0;m<Math.min(12,k);m++){const it=bal*i,pr=p-it;o.int+=it;o.prin+=pr;bal-=pr}o.pay=o.int+o.prin;return o},
+grade(v,good,ok,hi){if(v==null||!isFinite(v))return'na';return hi?(v>=good?'pass':v>=ok?'warn':'fail'):(v<=good?'pass':v<=ok?'warn':'fail')},
+
+years(p){const t=p.tax/100,f=(p.daFactor??100)/100,K=['rev','ebit','ni','da','capex','sbc','cfo','ic','sh','int','ppe','mc'],H=p.hist.map(y=>{const o={yr:y.yr};for(const k of K){const v=y[k];o[k]=v===''||v==null||!isFinite(+v)?null:+v}return o}).filter(y=>y.ni!=null);
+ const ratio=V.avg(H.filter(y=>y.rev>0&&y.ppe>0).map(y=>y.ppe/y.rev));
+ return H.map((y,i)=>{let m;const prev=H[i-1];
+  if(p.maint==='manual'&&y.mc!=null)m=y.mc;
+  else if(p.maint==='greenwald'&&prev&&ratio&&y.rev>0&&prev.rev>0){const gc=Math.max(0,ratio*(y.rev-prev.rev));m=Math.max(0,(y.capex||0)-gc)}
+  else m=(y.da||0)*f;
+  const oeNi=y.ni+(y.da||0)-m,hasCfo=y.cfo!=null,oeCf=hasCfo?y.cfo-(y.sbc||0)-m:null;
+  const oe=p.basis==='cfo'&&hasCfo?oeCf:p.basis==='lower'&&hasCfo?Math.min(oeNi,oeCf):oeNi;
+  const oeu=oe+(y.int||0)*(1-t),nopat=y.ebit==null?null:y.ebit*(1-t),icb=prev&&prev.ic>0&&y.ic>0?(prev.ic+y.ic)/2:y.ic;
+  return{...y,maint:m,growthCapex:y.capex==null?null:Math.max(0,y.capex-m),oeNi,oeCf,oe,oeu,margin:y.rev>0?oeu/y.rev:null,opm:y.rev>0&&y.ebit!=null?y.ebit/y.rev:null,nopat,roic:icb>0&&nopat!=null?nopat/icb:null}})},
+
+pub(p){const Y=V.years(p),o={Y,ok:false};if(!Y.length){o.why='Enter at least one year of figures.';return o}
+ const L=Y[Y.length-1],t=p.tax/100,r=p.r/100,mg=Y.filter(y=>y.margin!=null).map(y=>y.margin);
+ let base,how;if(p.norm==='margin'&&mg.length&&L.rev>0){base=V.avg(mg)*L.rev;how='average margin × latest revenue'}
+ else if(p.norm==='avg'){base=V.avg(Y.map(y=>y.oeu));how='average of the years'}else{base=L.oeu;how='latest year'}
+ if(p.norm==='margin'&&!(mg.length&&L.rev>0))how='latest year (no revenue entered)';
+ o.base=base;o.how=how;o.levBase=base-(L.int||0)*(1-t);
+ const sh=p.shares>0?p.shares:L.sh;o.sh=sh;o.claims=(p.debt||0)+(p.lease||0)+(p.mino||0)+(p.pref||0);o.netClaims=o.claims-(p.cash||0);
+ o.mcap=p.price*sh;o.mev=o.mcap+o.netClaims;
+ // quality
+ const F=Y[0],n=Y.length-1,q=[];
+ o.roicAvg=V.avg(Y.filter(y=>y.roic!=null).map(y=>y.roic));
+ o.roicInc=n>0&&L.ic>0&&F.ic>0&&L.nopat!=null&&F.nopat!=null&&L.ic-F.ic>0?(L.nopat-F.nopat)/(L.ic-F.ic):null;
+ const opm=Y.filter(y=>y.opm!=null).map(y=>y.opm);o.opmAvg=V.avg(opm);o.opmSd=V.sd(opm);
+ o.revCagr=V.cagr(F.rev,L.rev,n);o.declines=Y.slice(1).filter((y,i)=>y.rev!=null&&Y[i].rev!=null&&y.rev<Y[i].rev).length;
+ o.shCagr=V.cagr(F.sh,L.sh,n);o.netDebtOE=base>0?o.netClaims/base:null;
+ const cf=Y.filter(y=>y.oeCf!=null);o.conv=cf.length?cf.reduce((s,y)=>s+y.oeCf,0)/cf.reduce((s,y)=>s+y.oeNi,0):null;
+ q.push(['Return on invested capital, average',o.roicAvg,'pct',V.grade(o.roicAvg,0.15,r,1),'15%+ is a strong business; below your hurdle, growth destroys value']);
+ q.push(['Return on new capital, first to last year',o.roicInc,'pct',V.grade(o.roicInc,0.15,r,1),'What each new dollar invested has earned']);
+ q.push(['Operating margin swing (std. dev.)',o.opmSd,'pp',V.grade(o.opmSd,0.03,0.06,0),'Average margin '+(o.opmAvg==null?'n/a':(o.opmAvg*100).toFixed(1)+'%')]);
+ q.push(['Revenue growth a year',o.revCagr,'pct',o.revCagr==null?'na':o.declines<=1&&o.revCagr>=0?'pass':o.declines<=2?'warn':'fail',o.declines+' down year'+(o.declines===1?'':'s')]);
+ q.push(['Net debt and claims ÷ owner earnings',o.netDebtOE,'x',V.grade(o.netDebtOE,3,5,0),'Years of earnings to clear debt; under 3 is comfortable']);
+ q.push(['Share count change a year',o.shCagr,'pct',V.grade(o.shCagr,0.005,0.02,0),'Falling means buybacks; rising means dilution']);
+ q.push(['Cash conversion (cash build ÷ net income build)',o.conv,'x',V.grade(o.conv,0.9,0.7,1),'Below 0.9 means profits aren\'t all turning into cash']);
+ o.q=q;
+ if(!(base>0)){o.why='Normalized owner earnings are zero or negative, so there is nothing to value. Pass.';return o}
+ if(!(sh>0)){o.why='Enter shares outstanding.';return o}
+ const RT=c=>p.term==='hurdle'?r:c.R/100;
+ o.sc=p.sc.map(c=>{const g=c.g/100,gt=c.gt/100,R=c.R/100,e=base*(1+c.adj/100);
+  if(!(r>gt)||!(R>0)||!(RT(c)>0))return{...c,bad:true};const d=V.dcf(e,r,g,p.n,R,gt,RT(c));
+  return{...c,e,ev:d.total,stage:d.stage,tv:d.tv,eq:d.total-o.netClaims,ps:(d.total-o.netClaims)/sh,ng:e/r,growthValue:d.total-e/r,destroys:R<r}});
+ if(o.sc.some(c=>c.bad)){o.why='Each case needs growth after year '+p.n+' below the hurdle rate, and a positive return on new capital.';return o}
+ const W=o.sc.reduce((s,c)=>s+(+c.w||0),0);if(!(W>0)){o.why='Give the cases some weight.';return o}
+ o.iv=o.sc.reduce((s,c)=>s+c.ps*(+c.w||0),0)/W;o.buy=o.iv*(1-p.mos/100);o.ok=true;
+ const B=o.sc[1];o.B=B;o.eyEV=base/o.mev;o.evMult=o.mev/base;o.fairMult=B.ev/base;
+ o.perpMult=(1-B.gt/100/RT(B))/(r-B.gt/100);o.flat=1/r;o.gap=1-p.price/o.iv;o.bear=o.sc[0].ps;
+ o.implied=(B.R/100)>r+1e-9?V.solve(g=>V.dcf(base*(1+B.adj/100),r,g,p.n,B.R/100,B.gt/100,RT(B)).total,-0.5,Math.min(1,B.R/100*3),o.mev):'flat';
+ o.grid=(rr,gg)=>{if(!(rr>B.gt/100))return null;const T=p.term==='hurdle'?rr:B.R/100;return(V.dcf(base*(1+B.adj/100),rr,gg,p.n,B.R/100,B.gt/100,T).total-o.netClaims)/sh};
+ return o},
+
+pvt(p){const t=p.tax/100,r=p.r/100,g=p.g/100,R=p.R/100,H=p.hist.map(y=>({yr:y.yr,rev:y.rev===''||y.rev==null||!isFinite(+y.rev)?null:+y.rev,e:y.e===''||y.e==null||!isFinite(+y.e)?null:+y.e})).filter(y=>y.e!=null),o={H,ok:false};
+ if(!H.length){o.why='Enter at least one year of earnings.';return o}
+ const L=H[H.length-1],mg=H.filter(y=>y.rev>0).map(y=>y.e/y.rev);
+ let norm,how;if(p.norm==='margin'&&mg.length&&L.rev>0){norm=V.avg(mg)*L.rev;how='average margin × latest revenue'}
+ else if(p.norm==='avg'){norm=V.avg(H.map(y=>y.e));how='average of the years'}else{norm=L.e;how='latest year'}
+ o.norm=norm;o.how=how;o.adds=p.adds.reduce((a,x)=>a+(+x[1]||0),0);o.adj=norm+o.adds;
+ o.cfPre=o.adj-(p.basis==='sde'?p.mgr:0)-p.maint;o.nopat=o.cfPre*(1-t);
+ const F=H[0],n=H.length-1;o.mSd=V.sd(mg);o.mAvg=V.avg(mg);o.revCagr=V.cagr(F.rev,L.rev,n);o.declines=H.slice(1).filter((y,i)=>y.rev!=null&&H[i].rev!=null&&y.rev<H[i].rev).length;
+ if(!(o.cfPre>0)){o.why='Cash flow after replacing the owner and maintenance capex is zero or negative. It doesn\'t pay as an investment.';return o}
+ if(!(r>g)||!(R>0)){o.why='Growth must be below the hurdle rate, and return on new capital above zero.';return o}
+ if(!(p.price>0)){o.why='Enter an asking price.';return o}
+ o.value=o.nopat*(1-g/R)/(r-g);o.ng=o.nopat/r;o.growthValue=o.value-o.ng;o.destroys=R<r;o.buy=o.value*(1-p.mos/100);
+ o.mult=p.price/o.adj;o.fairMult=o.value/o.adj;o.ret=o.nopat*(1-g/R)/p.price+g;o.yield=o.nopat/p.price;o.preTaxYield=o.cfPre/p.price;o.gap=1-p.price/o.value;
+ o.implied=R>r+1e-9?V.solve(x=>o.nopat*(1-x/R)/(r-x),-0.5,r-1e-4,p.price):'flat';
+ o.bank=p.price*p.bp/100;o.seller=p.price*p.sp/100;o.equity=p.price-o.bank-o.seller+p.close;
+ const b=V.amort(o.bank,p.br/100,p.by),s=V.amort(o.seller,p.sr/100,p.sy);o.int=b.int+s.int;o.prin=b.prin+s.prin;o.ds=o.int+o.prin;
+ o.taxable=o.cfPre-o.int;o.taxPaid=Math.max(0,o.taxable*t);o.reinv=o.nopat*g/R;
+ o.free=o.cfPre-o.taxPaid-o.int-o.prin-o.reinv;o.dscr=o.ds>0?(o.cfPre-o.taxPaid)/o.ds:null;
+ o.coc=o.equity>0?o.free/o.equity:null;o.totRet=o.equity>0?(o.free+o.prin)/o.equity:null;o.payback=o.free>0&&o.equity>0?o.equity/o.free:null;
+ o.q=[['Earnings margin swing (std. dev.)',o.mSd,'pp',V.grade(o.mSd,0.03,0.06,0),'Average margin '+(o.mAvg==null?'n/a':(o.mAvg*100).toFixed(1)+'%')],
+  ['Revenue growth a year',o.revCagr,'pct',o.revCagr==null?'na':o.declines<=1&&o.revCagr>=0?'pass':o.declines<=2?'warn':'fail',o.declines+' down year'+(o.declines===1?'':'s')],
+  ['Debt service cover, year one',o.dscr,'x',o.ds>0?V.grade(o.dscr,1.5,1.25,1):'na','Lenders usually want 1.25x or more'],
+  ['Add-backs as a share of earnings',o.adj>0?o.adds/o.adj:null,'pct',V.grade(o.adj>0?o.adds/o.adj:null,0.1,0.2,0),'Above 20% needs every add-back proven']];
+ o.ok=true;o.grid=(rr,gg)=>rr>gg?o.nopat*(1-gg/R)/(rr-gg):null;return o}
+};
+
+
+const KEY='owner-earnings-valuation-v2',OLD='owner-earnings-valuation-v1';
+const HQ={pub:['I can explain how it makes money in two sentences.','It will look much the same in 10 years.','It has a durable edge: pricing power, brand, low cost, network or switching costs.','Management is honest and allocates capital well.','I\'d be glad to own it if the market closed for 10 years.'],
+ pvt:['It runs without the current owner.','No customer is more than 15% of sales.','Tax returns match the books for every year shown.','I understand why customers choose it over competitors.','It will still earn this money in 10 years.']};
+const PH=[['rev','Revenue'],['ebit','Operating income'],['ni','Net income'],['int','Interest expense'],['da','Depreciation and amortization'],['capex','Total capex'],['sbc','Stock-based comp'],['cfo','Cash from operations'],['ic','Invested capital'],['ppe','Net PP&E'],['sh','Diluted shares (millions)'],['mc','Maintenance capex']];
+const hrow=a=>({yr:a[0],rev:a[1],ebit:a[2],ni:a[3],da:a[4],capex:a[5],sbc:a[6],cfo:a[7],ic:a[8],sh:a[9],int:a[10],ppe:a[11],mc:''});
+const EX={mode:'pub',log:[],
+ pub:{name:'Example Co',price:85,shares:200,cash:600,debt:1800,lease:300,mino:0,pref:0,tax:25,r:10,mos:30,n:10,maint:'da',daFactor:100,basis:'lower',norm:'margin',term:'roic',
+  hist:[[2020,8000,1360,900,260,380,40,1180,7000,205,80,3200],[2021,8400,1450,960,270,400,42,1250,7200,204,78,3350],[2022,8900,1540,1020,285,420,45,1330,7450,203,76,3550],[2023,9300,1600,1060,295,445,47,1370,7700,202,74,3720],[2024,9900,1720,1140,310,470,50,1460,7950,201,72,3950],[2025,10500,1830,1210,325,495,52,1560,8250,200,70,4200]].map(hrow),
+  sc:[{name:'Bear',adj:-10,g:2,R:12,gt:2,w:25},{name:'Base',adj:0,g:6,R:20,gt:3,w:50},{name:'Bull',adj:5,g:9,R:25,gt:3,w:25}],hard:[null,null,null,null,null]},
+ pvt:{name:'Example shop',price:750000,basis:'sde',hist:[{yr:2023,rev:1150000,e:232000},{yr:2024,rev:1210000,e:241000},{yr:2025,rev:1260000,e:250000}],norm:'margin',
+  adds:[['Owner vehicle run through the business',12000],['One-time legal fees',8000]],mgr:90000,maint:15000,tax:25,r:15,R:20,g:2,mos:25,bp:60,br:8,by:10,sp:20,sr:6,sy:5,close:0,hard:[null,null,null,null,null]}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let S=get(KEY);
+if(!S||!S.pub||!S.pvt){S=clone(EX);const o=get(OLD);
+ if(o&&o.pub&&o.pvt){const a=o.pub,b=o.pvt;
+  Object.assign(S.pub,{name:a.name,price:a.price,shares:a.shares,r:a.r,mos:a.mos,n:a.n,cash:0,debt:0,lease:0,mino:0,pref:0,maint:a.maintAuto?'da':'manual',norm:'latest',
+   hist:[{yr:new Date().getFullYear()-1,rev:'',ebit:'',ni:a.ni,da:a.da,capex:a.capex,sbc:a.sbc,cfo:'',ic:'',sh:a.shares,int:'',ppe:'',mc:a.maint}],
+   sc:[{name:'Bear',adj:-10,g:Math.max(0,a.g-4),R:12,gt:Math.min(2,a.gt),w:25},{name:'Base',adj:0,g:a.g,R:20,gt:a.gt,w:50},{name:'Bull',adj:5,g:a.g+3,R:25,gt:a.gt,w:25}]});
+  Object.assign(S.pvt,{name:b.name,price:b.price,basis:b.basis,adds:b.adds,mgr:b.mgr,maint:b.maint,g:b.g,mos:b.mos,r:Math.round(b.r*0.75*10)/10,norm:'latest',
+   hist:[{yr:new Date().getFullYear()-1,rev:'',e:b.base}],bp:b.bp,br:b.br,by:b.by,sp:b.sp,sr:b.sr,sy:b.sy,close:b.close||0});
+  S.mode=o.mode==='pvt'?'pvt':'pub';S.migrated=true}}
+for(const m of['pub','pvt'])S[m]=Object.assign(clone(EX[m]),S[m]);if(!Array.isArray(S.log))S.log=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const s=String(v).replace(/[$,\s%]/g,'');if(s==='')return'';const x=parseFloat(s);return isFinite(x)?x:''};
+const N=v=>v===''||v==null?0:+v;
+const pct=(x,d=1)=>x==null||!isFinite(x)?'n/a':(x*100).toFixed(d)+'%';
+const mx=x=>x==null||!isFinite(x)?'n/a':x.toFixed(1)+'x';
+const money=(x,d=2)=>x==null||!isFinite(x)?'n/a':(x<0?'−$':'$')+Math.abs(x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const mil=x=>x==null||!isFinite(x)?'n/a':(x<0?'−$':'$')+Math.abs(x).toLocaleString(undefined,{maximumFractionDigits:0})+'M';
+const big=x=>{if(x==null||!isFinite(x))return'n/a';const a=Math.abs(x),s=x<0?'−$':'$';if(a>=999500)return s+(a/1e6).toFixed(2)+'M';if(a>=9950)return s+Math.round(a/1e3)+'k';if(a>=1e3)return s+(a/1e3).toFixed(1)+'k';return s+Math.round(a).toLocaleString()};
+const qv=(v,t)=>v==null||!isFinite(v)?'n/a':t==='pct'?pct(v):t==='pp'?(v*100).toFixed(1)+' pts':v.toFixed(2)+'x';
+const GL={pass:'Pass',warn:'Watch',fail:'Fail',na:'No data'};
+const lines=rows=>`<table class="lines"><tbody>${rows.map(r=>`<tr class="${r[2]||''}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`;
+
+/* inputs */
+function fillFields(){for(const el of document.querySelectorAll('[data-m][data-k]')){const v=S[el.dataset.m][el.dataset.k];el.value=v??''}}
+function histUI(m){
+ const H=S[m].hist,cols=H.map((y,i)=>`<th scope="col"><input aria-label="Year ${i+1}" data-h="${i}" data-hm="${m}" data-k="yr" value="${esc(y.yr)}"></th>`).join('');
+ const rows=m==='pub'?PH.filter(r=>r[0]!=='mc'||S.pub.maint==='manual'):[['rev','Revenue'],['e',S.pvt.basis==='sde'?'Reported SDE':'Reported EBITDA']];
+ $(m+'-hist').innerHTML=`<thead><tr><th scope="row">${m==='pub'?'$ millions':'$'}</th>${cols}</tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${esc(r[1])}</th>${H.map((y,i)=>`<td><input aria-label="${esc(r[1])} ${esc(y.yr)}" data-h="${i}" data-hm="${m}" data-k="${r[0]}" inputmode="decimal" value="${esc(y[r[0]])}"></td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function scUI(){
+ const R=[['adj','Change to normalized earnings %'],['g','Growth % a year'],['R','Return on new capital %'],['gt','Growth % forever after'],['w','Weight %']];
+ $('pub-sc').innerHTML=`<thead><tr><th scope="row"></th>${S.pub.sc.map(c=>`<th scope="col">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><th scope="row">${esc(r[1])}</th>${S.pub.sc.map((c,i)=>`<td><input aria-label="${esc(c.name)} ${esc(r[1])}" data-sc="${i}" data-k="${r[0]}" inputmode="decimal" value="${esc(c[r[0]])}"></td>`).join('')}</tr>`).join('')}</tbody><tbody id="sc-out"></tbody>`;
+}
+function hardUI(m){$(m+'-hard').innerHTML=HQ[m].map((q,i)=>`<li><span id="${m}-q${i}">${esc(q)}</span><div class="yn" role="radiogroup" aria-labelledby="${m}-q${i}">${['y','n'].map(v=>`<label><input type="radio" name="${m}-hq${i}" data-q="${i}" data-qm="${m}" value="${v}"${S[m].hard[i]===v?' checked':''}><span>${v==='y'?'Yes':'No'}</span></label>`).join('')}</div></li>`).join('')}
+function addsUI(){$('adds').innerHTML=S.pvt.adds.map((a,i)=>`<div class="ab"><input aria-label="Add-back ${i+1} description" data-ab="${i}" data-f="0" type="text" value="${esc(a[0])}"><input aria-label="Add-back ${i+1} amount" data-ab="${i}" data-f="1" inputmode="decimal" value="${esc(a[1])}"><button class="x" type="button" data-del="${i}" aria-label="Remove add-back ${i+1}">×</button></div>`).join('')}
+function build(){fillFields();histUI('pub');histUI('pvt');scUI();hardUI('pub');hardUI('pvt');addsUI()}
+
+$('main').addEventListener('input',e=>{const el=e.target,d=el.dataset;
+ if(d.q!=null){S[d.qm].hard[+d.q]=el.value}
+ else if(d.h!=null){S[d.hm].hist[+d.h][d.k]=d.k==='yr'?el.value:num(el.value)}
+ else if(d.sc!=null){S.pub.sc[+d.sc][d.k]=N(num(el.value))}
+ else if(d.ab!=null){S.pvt.adds[+d.ab][+d.f]=d.f==='1'?N(num(el.value)):el.value}
+ else if(d.m&&d.k){const txt=el.type==='text'||el.tagName==='SELECT';S[d.m][d.k]=txt?el.value:N(num(el.value));
+  if(d.k==='maint'&&d.m==='pub')histUI('pub');if(d.k==='basis'&&d.m==='pvt')histUI('pvt')}
+ else return;save();render()});
+$('main').addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='radio')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+$('main').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.addyr){const H=S[d.addyr].hist,l=H[H.length-1]||{yr:new Date().getFullYear()-1};const y={};for(const k in l)y[k]='';y.yr=isFinite(+l.yr)?+l.yr+1:'';if(d.addyr==='pub'&&H.length>=10)return;H.push(y);histUI(d.addyr)}
+ else if(d.delyr){const H=S[d.delyr].hist;if(H.length>1)H.pop();histUI(d.delyr)}
+ else if(d.del!=null){S.pvt.adds.splice(+d.del,1);addsUI()}
+ else return;save();render()});
+$('add-line').addEventListener('click',()=>{S.pvt.adds.push(['',0]);addsUI();save();render();document.querySelector(`[data-ab="${S.pvt.adds.length-1}"]`).focus()});
+$('t-pub').addEventListener('click',()=>{S.mode='pub';save();render()});
+$('t-pvt').addEventListener('click',()=>{S.mode='pvt';save();render()});
+$('reset').addEventListener('click',()=>{S[S.mode]=clone(EX[S.mode]);build();save();render()});
+
+/* shared output */
+let CUR=null;
+function meter(price,value,buy,bear,fmt){
+ const top=Math.max(price,value)*1.18||1,P=x=>Math.max(0,Math.min(100,x/top*100));
+ $('meter').innerHTML=`<div class="zones"><i style="width:${P(buy)}%;background:var(--buy)"></i><i style="width:${Math.max(0,P(value)-P(buy))}%;background:var(--fair)"></i><i style="flex:1;background:var(--over)"></i></div>
+ <div class="mk b" style="left:${P(buy)}%"><em>Buy below ${esc(fmt(buy))}</em></div>
+ <div class="mk v" style="left:${P(value)}%"><em>Value ${esc(fmt(value))}</em></div>
+ <div class="mk p" style="left:${P(price)}%"><em>Price ${esc(fmt(price))}</em></div>`;
+ const near=Math.abs(P(buy)-P(value))<24;if(near){$('meter').querySelector('.mk.b em').style.transform='translateX(-100%)';$('meter').querySelector('.mk.v em').style.transform='translateX(0)'}
+}
+function verdictText(m,price,value,buy,bear,fails){
+ const H=S[m].hard;
+ if(H.includes('n'))return['Too hard: pass','In the too-hard pile. You answered no to at least one gating question, so pass however cheap it looks.'];
+ if(H.includes(null))return['Unanswered',`Answer the ${H.filter(x=>x==null).length} remaining too-hard question${H.filter(x=>x==null).length===1?'':'s'} below to see the verdict.`];
+ const q=fails?` ${fails} quality check${fails===1?'':'s'} failed, so be sure you know why before acting.`:'';
+ if(price<=buy)return['Buy zone',`The price is ${pct(1-price/value,0)} below intrinsic value, inside your margin of safety${bear!=null&&price<=bear?', and even the bear case covers it':''}.${q}`];
+ if(price<=value)return['Wait',`The price is ${pct(1-price/value,0)} below intrinsic value, short of your margin of safety. Wait for the buy price.${q}`];
+ return['Pass at this price',`The price is ${pct(price/value-1,0)} above intrinsic value at your hurdle rate. You'd be paying for more than your cases expect.${q}`];
+}
+function sens(rows,cols,fn,price,mos,fmt,r0,g0){
+ const th=cols.map(g=>`<th scope="col">${g.toFixed(1)}%</th>`).join('');
+ const body=rows.map(r=>`<tr><th scope="row">${r.toFixed(1)}%</th>${cols.map(g=>{const v=fn(r/100,g/100);
+  if(v==null||!isFinite(v)||v<=0)return'<td>n/a</td>';const c=price<=v*(1-mos)?'buy':price<=v?'fair':'over';return`<td class="${c}${Math.abs(r-r0)<1e-9&&Math.abs(g-g0)<1e-9?' me':''}">${esc(fmt(v))}</td>`}).join('')}</tr>`).join('');
+ return`<div class="scroll"><table class="sens"><thead><tr><th scope="col">Hurdle ↓ / growth →</th>${th}</tr></thead><tbody>${body}</tbody></table></div>
+ <div class="key"><span><i style="background:var(--buy)"></i>Price inside margin of safety</span><span><i style="background:var(--fair)"></i>Below value, no margin</span><span><i style="background:var(--over)"></i>Price above value</span></div>`;
+}
+const steps=(c,d)=>[-2,-1,0,1,2].map(k=>Math.round((c+k*d)*10)/10);
+const qualUI=(m,q)=>{$(m+'-qual').innerHTML=q.map(x=>`<li><span>${esc(x[0])}</span><b>${esc(qv(x[1],x[2]))}<span class="tag ${x[3]}">${GL[x[3]]}</span></b><small>${esc(x[4])}</small></li>`).join('');return q.filter(x=>x[3]==='fail').length};
+const figs=f=>{$('verdict').innerHTML=f.map(x=>`<div class="fig ${x[2]||''}"><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')};
+const blank=msg=>{$('verdict').innerHTML='';$('meter').innerHTML='';$('say').textContent=msg;CUR=null};
+const splitBars=(ng,gv,ev,fmt)=>`<div class="bar"><span>Today's earnings, no growth</span><div><i style="width:${Math.max(0,Math.min(100,ng/ev*100))}%"></i></div><b>${esc(fmt(ng))}</b></div>
+ <div class="bar"><span>Value added by growth</span><div><i style="width:${Math.max(0,Math.min(100,gv/ev*100))}%"></i></div><b>${esc(fmt(gv))}</b></div>`;
+
+function renderPub(){
+ const p=S.pub,o=V.pub(p);
+ $('pub-daf-w').hidden=p.maint!=='da';
+ const yr=o.Y.map(y=>`<th scope="col">${esc(y.yr)}</th>`).join(''),
+  D=[['Maintenance capex used',y=>mil(y.maint)],['Owner earnings, net income build',y=>mil(y.oeNi)],['Owner earnings, cash build',y=>y.oeCf==null?'n/a':mil(y.oeCf)],['Owner earnings used, before interest',y=>mil(y.oeu)],['Owner earnings margin',y=>pct(y.margin)],['Return on invested capital',y=>pct(y.roic)]];
+ $('pub-derived').innerHTML=`<thead><tr><th scope="row"></th>${yr}</tr></thead><tbody>${D.map((d,i)=>`<tr class="${i===3?'sep':''}"><th scope="row">${esc(d[0])}</th>${o.Y.map(y=>`<td class="out">${esc(d[1](y))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ const fails=o.q?qualUI('pub',o.q):($('pub-qual').innerHTML='',0);
+ if(!o.ok){blank((p.name?p.name+': ':'')+o.why);$('sc-out').innerHTML='';$('pub-bridge').innerHTML='';$('pub-side').innerHTML='';$('pub-grid').innerHTML='';return}
+ const B=o.B;
+ $('sc-out').innerHTML=`<tr class="sep"><th scope="row">Value per share</th>${o.sc.map(c=>`<td class="out">${esc(money(c.ps))}</td>`).join('')}</tr><tr><th scope="row">Value added by growth</th>${o.sc.map(c=>`<td class="out">${esc(mil(c.growthValue))}</td>`).join('')}</tr><tr><th scope="row">Reinvestment needed</th>${o.sc.map(c=>`<td class="out">${esc(pct(c.g/c.R,0))}</td>`).join('')}</tr>`;
+ figs([['Intrinsic value per share, weighted',money(o.iv)],['Buy below (margin of safety)',money(o.buy)],['Share price',money(p.price),'price'],['Bear case per share',money(o.bear)]]);
+ const vt=verdictText('pub',p.price,o.iv,o.buy,o.bear,fails);$('say').textContent=(p.name?p.name+': ':'')+vt[1];
+ const show=!S.pub.hard.includes(null)&&!S.pub.hard.includes('n');show?meter(p.price,o.iv,o.buy,o.bear,x=>money(x)):$('meter').innerHTML='';
+ CUR={mode:'Public',name:p.name,price:money(p.price),value:money(o.iv),buy:money(o.buy),verdict:vt[0],
+  notes:`hurdle ${p.r}%, MoS ${p.mos}%, ${p.n} yrs; base g ${B.g}% ROIC ${B.R}% then ${B.gt}%; owner earnings ${mil(o.base)} (${o.how}); net claims ${mil(o.netClaims)}`};
+ const tvs=B.tv/B.ev;
+ $('pub-bridge').innerHTML=`<h2>From earnings to value per share</h2>${lines([
+  ['Normalized owner earnings, before interest',mil(o.base)],['Method',o.how],
+  ['Base case value of the business',mil(B.ev),'tot'],['− Debt, leases, minorities, preferred',mil(-o.claims)],['+ Cash and investments',mil(N(p.cash))],
+  ['Base case value of the shares',mil(B.eq),'tot'],['÷ Diluted shares (millions)',String(o.sh)],['Base case value per share',money(B.ps),'tot']])}
+  <h3>Where the base case value comes from</h3>${splitBars(B.ng,B.growthValue,B.ev,mil)}
+  <div class="bar"><span>Share after year ${p.n}</span><div><i style="width:${tvs*100}%"></i></div><b>${pct(tvs,0)}</b></div>
+  ${o.sc.some(c=>c.destroys)?`<p class="warn">In the ${o.sc.filter(c=>c.destroys).map(c=>c.name.toLowerCase()).join(' and ')} case, new capital earns less than your hurdle, so growth lowers the value. Buffett would rather the cash came back to him.</p>`:''}
+  ${tvs>0.65?`<p class="hint">Most of the value sits beyond year ${p.n}. Lean on the margin of safety rather than the forever rate.</p>`:''}`;
+ let imp;if(o.implied==='flat')imp=`In the base case new capital earns ${B.R}%, no more than your ${p.r}% hurdle, so no growth rate can justify a higher price. Only better returns on capital can.`;
+ else if(o.implied===-Infinity)imp='The price is so low that earnings could shrink by half each year and you would still earn your hurdle.';
+ else if(o.implied===Infinity||o.implied==null)imp='No sensible growth rate justifies this price at your hurdle.';
+ else imp=`To earn your ${p.r}% at today's price, base case earnings must grow ${pct(o.implied)} a year for ${p.n} years, reinvesting at ${B.R}%, then ${B.gt}% forever. Your base case says ${B.g}%.`;
+ $('pub-side').innerHTML=`<div class="card"><h2>What the price assumes</h2><p>${esc(imp)}</p>${lines([['Market value of shares',mil(o.mcap)],['+ Net debt and other claims',mil(o.netClaims)],['Market value of the business',mil(o.mev),'tot']])}</div>
+ <div class="card"><h2>Multiples, done right</h2>${lines([
+  ['Price paid: business value ÷ owner earnings',mx(o.evMult)],
+  ['Earnings yield on business value',pct(o.eyEV)+' vs '+p.r+'%'],
+  ['Fair multiple, base case',mx(o.fairMult)],
+  ['Fair multiple growing '+B.gt+'% forever, after reinvestment',mx(o.perpMult)],
+  ['Fair multiple with no growth: 1 ÷ '+p.r+'%',mx(o.flat)]])}
+  <p class="hint">The forever multiple is (1 − growth ÷ ROIC) ÷ (rate − growth) on next year's earnings. Leaving out the reinvestment term is how the shortcut 1 ÷ (rate − growth) overstates value.</p></div>`;
+ $('pub-grid').innerHTML=`<h2>Base case value per share across hurdle and growth</h2>${sens(steps(p.r,2).filter(r=>r>B.gt),steps(B.g,2),o.grid,p.price,p.mos/100,x=>money(x,0),p.r,B.g)}`;
+}
+
+function renderPvt(){
+ const p=S.pvt,o=V.pvt(p),sde=p.basis==='sde';
+ $('pvt-mgr-w').hidden=!sde;
+ $('pvt-basis-hint').textContent=sde?'SDE includes one owner\'s pay. Enter what a manager would cost, even if you plan to run it yourself, so your labour isn\'t counted as investment return.':'EBITDA is already after paying management at market rates.';
+ const fails=o.q?qualUI('pvt',o.q):($('pvt-qual').innerHTML='',0);
+ if(!o.ok){blank((p.name?p.name+': ':'')+o.why);$('pvt-value').innerHTML='';$('pvt-price-card').innerHTML='';$('pvt-fin').innerHTML='';$('pvt-grid').innerHTML='';return}
+ figs([['Value at your hurdle rate',big(o.value)],['Buy below (margin of safety)',big(o.buy)],['Asking price',big(p.price),'price'],['Return at asking price, after tax',pct(o.ret)]]);
+ const vt=verdictText('pvt',p.price,o.value,o.buy,null,fails);$('say').textContent=(p.name?p.name+': ':'')+vt[1];
+ const show=!p.hard.includes(null)&&!p.hard.includes('n');show?meter(p.price,o.value,o.buy,null,big):$('meter').innerHTML='';
+ CUR={mode:'Private',name:p.name,price:big(p.price),value:big(o.value),buy:big(o.buy),verdict:vt[0],
+  notes:`after-tax hurdle ${p.r}%, MoS ${p.mos}%, tax ${p.tax}%, g ${p.g}% ROIC ${p.R}%; adjusted ${sde?'SDE':'EBITDA'} ${big(o.adj)} (${o.how}); owner pay ${sde?big(p.mgr):'n/a'}`};
+ const M=sde?'SDE':'EBITDA';
+ $('pvt-value').innerHTML=`<h2>From earnings to value</h2>${lines([
+  ['Normalized reported '+M,big(o.norm)],['Method',o.how],['+ Add-backs',big(o.adds)],['Adjusted '+M,big(o.adj),'tot'],
+  ...(sde?[['− Pay to replace the owner',big(p.mgr)]]:[]),['− Maintenance capex',big(p.maint)],['Cash flow before tax and debt',big(o.cfPre),'tot'],
+  ['− Tax at '+p.tax+'%',big(o.cfPre-o.nopat)],['Owner earnings after tax',big(o.nopat),'tot'],['Value at '+p.r+'% after tax',big(o.value),'tot']])}
+  <h3>Where the value comes from</h3>${splitBars(o.ng,o.growthValue,o.value,big)}
+  ${o.destroys?`<p class="warn">New capital earns ${p.R}%, below your ${p.r}% hurdle, so growth lowers the value.</p>`:''}`;
+ const imp=o.implied==='flat'?`New capital earns no more than your hurdle, so no growth rate justifies a higher price.`:o.implied===-Infinity?'The price works even if cash flow halves every year.':o.implied==null||o.implied===Infinity?'No sensible growth rate justifies this price at your hurdle.':o.implied<0?`At your ${p.r}% after-tax hurdle, the asking price still works if cash flow shrinks ${pct(-o.implied)} a year forever.`:`At your ${p.r}% after-tax hurdle, the asking price needs cash flow to grow ${pct(o.implied)} a year forever. You assumed ${p.g}%.`;
+ $('pvt-price-card').innerHTML=`<h2>Price, multiple and return</h2>${lines([
+  ['Multiple paid on adjusted '+M,mx(o.mult)],['Fair multiple on adjusted '+M,mx(o.fairMult)],
+  ['Pre-tax cash yield at asking',pct(o.preTaxYield)],['After-tax cash yield at asking',pct(o.yield)],['Return at asking, after tax, with growth',pct(o.ret)]])}
+  <p class="hint">${esc(imp)}</p>`;
+ const fin=[['Bank loan',big(o.bank)],['Seller note',big(o.seller)],['Your cash in, with closing costs',big(o.equity),'tot'],
+  ['Cash flow before tax and debt',big(o.cfPre)],['− Interest, year one',big(o.int)],['− Tax after interest',big(o.taxPaid)],['− Principal, year one',big(o.prin)],
+  ...(o.reinv>0?[['− Reinvestment to fund growth',big(o.reinv)]]:[]),['Cash left for you',big(o.free),'tot'],
+  ['Cash-on-cash yield',pct(o.coc)],['Return including debt paid down',pct(o.totRet)],['Debt service cover',o.dscr==null?'no debt':mx(o.dscr)],['Years to get your cash back',o.payback==null?'n/a':o.payback.toFixed(1)]];
+ $('pvt-fin').innerHTML=lines(fin)+(o.equity<=0?'<p class="warn">Debt covers the whole price, so cash-on-cash has no meaning here.</p>':'')+(o.free<0?'<p class="warn">Year-one cash doesn\'t cover tax and debt payments. The deal can\'t carry this debt.</p>':'')+(o.dscr!=null&&o.dscr<1.25&&o.free>=0?'<p class="warn">Debt cover is under 1.25x. One bad year could leave you short on payments.</p>':'');
+ $('pvt-grid').innerHTML=`<h2>Value across hurdle and growth</h2>${sens(steps(p.r,2.5).filter(r=>r>0),steps(p.g,1),o.grid,p.price,p.mos/100,big,p.r,p.g)}`;
+}
+
+/* log */
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const LC=[['date','Date'],['mode','Type'],['name','Name'],['price','Price'],['value','Value'],['buy','Buy below'],['verdict','Verdict'],['notes','Assumptions']];
+function logUI(){$('log').innerHTML=S.log.length?`<div class="scroll"><table class="log"><thead><tr>${LC.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${S.log.map((r,i)=>`<tr>${LC.map(c=>`<td data-l="${c[1]}">${esc(r[c[0]])}</td>`).join('')}<td><button class="x" type="button" data-logdel="${i}" aria-label="Delete entry ${i+1}">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No saved valuations yet.</p>'}
+$('log').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.logdel;if(d==null)return;S.log.splice(+d,1);save();logUI()});
+$('log-save').addEventListener('click',()=>{if(!CUR){$('log-msg').textContent='Nothing to save yet: the valuation needs valid inputs.';return}S.log.unshift({date:today(),...CUR});save();logUI();$('log-msg').textContent='Saved.'});
+$('log-copy').addEventListener('click',()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',csv=[LC.map(c=>q(c[1])).join(','),...S.log.map(r=>LC.map(c=>q(r[c[0]])).join(','))].join('\n');
+ const ta=$('log-csv');navigator.clipboard?.writeText(csv).then(()=>{$('log-msg').textContent='Copied.';ta.hidden=true}).catch(()=>{ta.hidden=false;ta.value=csv;ta.select();$('log-msg').textContent='Copy the text below.'})??(ta.hidden=false,ta.value=csv)});
+
+function render(){
+ const m=S.mode;$('t-pub').setAttribute('aria-pressed',m==='pub');$('t-pvt').setAttribute('aria-pressed',m==='pvt');
+ $('pub').hidden=m!=='pub';$('pvt').hidden=m!=='pvt';
+ try{m==='pub'?renderPub():renderPvt()}catch(err){blank('Something in the inputs stopped the calculation. Check for a blank or odd value.')}
+}
+build();logUI();render();
+if(S.migrated){$('log-msg').textContent='Your earlier inputs were carried over as one year. Add more years for a normalized figure.';delete S.migrated;save()}
+}
+</script>
+</body>
+</html>
