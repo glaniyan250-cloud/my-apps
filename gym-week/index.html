@@ -18,7 +18,7 @@
   .ex { font-weight: 600; }
   .sets { color: #5a6a85; white-space: nowrap; padding-left: 10px; }
   .wt { text-align: right; white-space: nowrap; padding-left: 10px; }
-  .wt small { display: block; color: #5a6a85; font-size: 12px; }
+  .wt small { display: block; cursor:pointer; padding:2px 0; color: #5a6a85; font-size: 12px; }
   .rules { background: #1a2d4f; color: #f5f0e8; border-radius: 14px; padding: 16px 18px; font-size: 14.5px; line-height: 1.55; margin-bottom: 14px; }
   .rules b { color: #d4ae5a; }
   .rules li { margin-left: 18px; margin-bottom: 6px; }
@@ -35,7 +35,7 @@
 <body>
 <h1>Gym Week</h1>
 <p class="sub">Short version · ~35 min/session · Mon walk · Tue / Thu / Fri lift · good until 12% body fat</p>
-<p class="hint">Tap a weight to edit it. Tick each exercise as you finish. Saved on this device.</p>
+<p class="hint">Tap your weight, or Chioma's underneath, to edit it. Tick each exercise as you finish. Saved on this device.</p>
 <button class="reset" id="resetBtn">Reset checkmarks for a new week</button>
 
 <div class="day">
@@ -108,16 +108,24 @@
     }
     if(wt){
       if(state[id+'-wt']){ wt.innerHTML=state[id+'-wt']; }
-      wt.title='Tap to edit weight';
-      wt.addEventListener('click',function(){
-        var current=wt.childNodes[0] ? wt.childNodes[0].textContent.trim() : '';
+      wt.title='Tap a weight to edit';
+      wt.addEventListener('click',function(ev){
         var small=wt.querySelector('small');
-        var smallText=small ? small.textContent : '';
-        var v=prompt('Weight for this exercise:',current);
-        if(v===null) return;
-        v=v.trim(); if(!v) return;
-        var html=v+(smallText?'<small>'+smallText+'</small>':'');
-        wt.innerHTML=html; state[id+'-wt']=html; save();
+        if(small && ev.target===small){
+          var cur=small.textContent.replace(/^Chioma\s*/,'').trim();
+          var v=prompt("Chioma's weight:",cur);
+          if(v===null) return;
+          v=v.trim(); if(!v) return;
+          small.textContent='Chioma '+v;
+        } else {
+          var current=wt.childNodes[0] ? wt.childNodes[0].textContent.trim() : '';
+          var v2=prompt('Your weight:',current);
+          if(v2===null) return;
+          v2=v2.trim(); if(!v2) return;
+          var smallText=small ? small.textContent : '';
+          wt.innerHTML=v2+(smallText?'<small>'+smallText+'</small>':'');
+        }
+        state[id+'-wt']=wt.innerHTML; save();
       });
     }
   });
