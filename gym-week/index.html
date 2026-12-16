@@ -23,18 +23,26 @@
   .rules b { color: #d4ae5a; }
   .rules li { margin-left: 18px; margin-bottom: 6px; }
   .rules li:last-child { margin-bottom: 0; }
+  .chk { width:26px; } .chk input { width:20px; height:20px; accent-color:#1a2d4f; }
+  tr.done .ex { text-decoration: line-through; color:#5a6a85; }
+  .wt { cursor:pointer; }
+  .wt:active { background:#f5f0e8; }
+  .reset { display:block; width:100%; padding:12px; border:none; border-radius:12px; background:#1a2d4f; color:#f5f0e8; font-size:15px; font-weight:600; margin-bottom:14px; }
+  .hint { font-size:13px; color:#5a6a85; margin-bottom:14px; }
   .note { font-size: 13.5px; color: #5a6a85; line-height: 1.5; }
 </style>
 </head>
 <body>
 <h1>Gym Week</h1>
 <p class="sub">Short version · ~35 min/session · Mon walk · Tue / Thu / Fri lift · good until 12% body fat</p>
+<p class="hint">Tap a weight to edit it. Tick each exercise as you finish. Saved on this device.</p>
+<button class="reset" id="resetBtn">Reset checkmarks for a new week</button>
 
 <div class="day">
   <h2>Treadmill Walk <span>(Monday)</span></h2>
   <table>
-    <tr><td class="ex">Walk</td><td class="sets">30–45 min</td><td class="wt">3.6 km/h</td></tr>
-    <tr><td class="ex">Incline</td><td class="sets">+1% / month</td><td class="wt">0% → 4%</td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Walk</td><td class="sets">30–45 min</td><td class="wt">3.6 km/h</td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Incline</td><td class="sets">+1% / month</td><td class="wt">0% → 4%</td></tr>
   </table>
   <p class="note" style="margin-top:10px">Month 1: 0% · Month 2: 1% · Month 3: 2% · Month 4: 3% · Month 5: 4%. Then speed +0.1 km/h per month until 4.0 km/h. Hands free — gripping the handles cheats the incline.</p>
 </div>
@@ -42,33 +50,33 @@
 <div class="day">
   <h2>Day 1 — Lower + Push <span>(Tuesday)</span></h2>
   <table>
-    <tr><td class="ex">Barbell Squat</td><td class="sets">3 × 8–10</td><td class="wt">45 kg<small>Chioma 25 kg</small></td></tr>
-    <tr><td class="ex">Bench Press</td><td class="sets">3 × 8–10</td><td class="wt">45 kg<small>Chioma 20 kg</small></td></tr>
-    <tr><td class="ex">Leg Curl</td><td class="sets">2 × 8–13</td><td class="wt">27 kg<small>Chioma 27 kg</small></td></tr>
-    <tr><td class="ex">Incline DB Press</td><td class="sets">2 × 8–10</td><td class="wt">45 kg<small>Chioma 17.5 kg</small></td></tr>
-    <tr><td class="ex">Cable Crunch</td><td class="sets">2 × 18–20</td><td class="wt">57.5 kg<small>Chioma 42.5 kg</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Barbell Squat</td><td class="sets">3 × 8–10</td><td class="wt">45 kg<small>Chioma 25 kg</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Bench Press</td><td class="sets">3 × 8–10</td><td class="wt">45 kg<small>Chioma 20 kg</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Leg Curl</td><td class="sets">2 × 8–13</td><td class="wt">27 kg<small>Chioma 27 kg</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Incline DB Press</td><td class="sets">2 × 8–10</td><td class="wt">45 kg<small>Chioma 17.5 kg</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Cable Crunch</td><td class="sets">2 × 18–20</td><td class="wt">57.5 kg<small>Chioma 42.5 kg</small></td></tr>
   </table>
 </div>
 
 <div class="day">
   <h2>Day 2 — Posterior + Pull <span>(Thursday)</span></h2>
   <table>
-    <tr><td class="ex">Romanian Deadlift</td><td class="sets">3 × 8–10</td><td class="wt">25 kg*<small>Chioma TBD</small></td></tr>
-    <tr><td class="ex">V-Bar Pulldown</td><td class="sets">3 × 8–10</td><td class="wt">45 kg<small>Chioma 25 kg*</small></td></tr>
-    <tr><td class="ex">DB Row</td><td class="sets">2 × 8–10</td><td class="wt">45 kg<small>Chioma 20 kg</small></td></tr>
-    <tr><td class="ex">Overhead DB Press</td><td class="sets">2 × 8–10</td><td class="wt">35 kg<small>Chioma 15 kg*</small></td></tr>
-    <tr><td class="ex">Bicycle Crunch</td><td class="sets">2 × 17–19</td><td class="wt">—</td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Romanian Deadlift</td><td class="sets">3 × 8–10</td><td class="wt">25 kg*<small>Chioma TBD</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">V-Bar Pulldown</td><td class="sets">3 × 8–10</td><td class="wt">45 kg<small>Chioma 25 kg*</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">DB Row</td><td class="sets">2 × 8–10</td><td class="wt">45 kg<small>Chioma 20 kg</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Overhead DB Press</td><td class="sets">2 × 8–10</td><td class="wt">35 kg<small>Chioma 15 kg*</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Bicycle Crunch</td><td class="sets">2 × 17–19</td><td class="wt">—</td></tr>
   </table>
 </div>
 
 <div class="day">
   <h2>Day 3 — Full Body <span>(Friday)</span></h2>
   <table>
-    <tr><td class="ex">Leg Press</td><td class="sets">3 × 8–10</td><td class="wt">81 kg<small>Chioma 54 kg*</small></td></tr>
-    <tr><td class="ex">Machine Chest Press</td><td class="sets">3 × 8–10</td><td class="wt">41 kg<small>Chioma 32 kg</small></td></tr>
-    <tr><td class="ex">Cable Row</td><td class="sets">3 × 8–10</td><td class="wt">45 kg<small>Chioma 32 kg*</small></td></tr>
-    <tr><td class="ex">Arnold Press</td><td class="sets">2 × 8–10</td><td class="wt">35 kg<small>Chioma 15 kg*</small></td></tr>
-    <tr><td class="ex">Plank</td><td class="sets">2 × 50 sec</td><td class="wt">—</td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Leg Press</td><td class="sets">3 × 8–10</td><td class="wt">81 kg<small>Chioma 54 kg*</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Machine Chest Press</td><td class="sets">3 × 8–10</td><td class="wt">41 kg<small>Chioma 32 kg</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Cable Row</td><td class="sets">3 × 8–10</td><td class="wt">45 kg<small>Chioma 32 kg*</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Arnold Press</td><td class="sets">2 × 8–10</td><td class="wt">35 kg<small>Chioma 15 kg*</small></td></tr>
+    <tr><td class="chk"><input type="checkbox" class="done-chk"></td><td class="ex">Plank</td><td class="sets">2 × 50 sec</td><td class="wt">—</td></tr>
   </table>
 </div>
 
@@ -81,5 +89,46 @@
     <li><b>* TBD weights:</b> first set is the finder. 8 reps easy → go up next set and note it.</li>
   </ul>
 </div>
+<script>
+(function(){
+  var KEY='gym-week-v1';
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+  var rows=document.querySelectorAll('tr');
+  rows.forEach(function(tr,i){
+    var chk=tr.querySelector('.done-chk');
+    var wt=tr.querySelector('.wt');
+    var id='row'+i;
+    if(chk){
+      if(state[id+'-done']){ chk.checked=true; tr.classList.add('done'); }
+      chk.addEventListener('change',function(){
+        state[id+'-done']=chk.checked; tr.classList.toggle('done',chk.checked); save();
+      });
+    }
+    if(wt){
+      if(state[id+'-wt']){ wt.innerHTML=state[id+'-wt']; }
+      wt.title='Tap to edit weight';
+      wt.addEventListener('click',function(){
+        var current=wt.childNodes[0] ? wt.childNodes[0].textContent.trim() : '';
+        var small=wt.querySelector('small');
+        var smallText=small ? small.textContent : '';
+        var v=prompt('Weight for this exercise:',current);
+        if(v===null) return;
+        v=v.trim(); if(!v) return;
+        var html=v+(smallText?'<small>'+smallText+'</small>':'');
+        wt.innerHTML=html; state[id+'-wt']=html; save();
+      });
+    }
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    if(!confirm('Clear all checkmarks for a new week? Weights stay.')) return;
+    document.querySelectorAll('.done-chk').forEach(function(c){ c.checked=false; });
+    document.querySelectorAll('tr.done').forEach(function(tr){ tr.classList.remove('done'); });
+    Object.keys(state).forEach(function(k){ if(k.endsWith('-done')) delete state[k]; });
+    save();
+  });
+})();
+</script>
 </body>
 </html>
