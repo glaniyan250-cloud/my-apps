@@ -11,14 +11,20 @@
   header{background:var(--navy);color:var(--cream);padding:26px 20px 20px;text-align:center;}
   header .kicker{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;}
   header h1{margin:8px 0 4px;font-size:1.5rem;letter-spacing:.02em;}
-  header p{margin:0;font-size:.85rem;opacity:.85;}
+  header p{margin:0;font-size:.85rem;opacity:.85;line-height:1.5;}
+  .daytoggle{display:flex;gap:0;max-width:680px;margin:16px auto 0;padding:0 12px;}
+  .daytoggle button{flex:1;border:2px solid var(--navy);background:transparent;color:var(--navy);padding:12px 8px;font-size:.92rem;font-weight:700;cursor:pointer;}
+  .daytoggle button:first-child{border-radius:12px 0 0 12px;}
+  .daytoggle button:last-child{border-radius:0 12px 12px 0;border-left:0;}
+  .daytoggle button.active{background:var(--navy);color:var(--cream);}
+  .daytoggle small{display:block;font-weight:400;font-size:.72rem;opacity:.85;margin-top:2px;}
   .tabs{display:flex;gap:8px;padding:14px 12px 0;max-width:680px;margin:0 auto;flex-wrap:wrap;justify-content:center;}
   .tab{border:2px solid var(--navy);background:transparent;color:var(--navy);border-radius:999px;padding:8px 16px;font-size:.85rem;font-weight:600;cursor:pointer;}
   .tab.active{background:var(--navy);color:var(--cream);}
   main{max-width:680px;margin:0 auto;padding:14px 12px;}
   .panel{display:none;}
   .panel.active{display:block;}
-  .panel h2{font-size:1.05rem;color:var(--navy);margin:6px 4px 10px;}
+  .panel h2{font-size:1.05rem;color:var(--navy);margin:6px 4px 10px;line-height:1.4;}
   .panel h2 span{color:var(--muted);font-weight:400;font-size:.85rem;}
   table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(26,45,79,.08);}
   th{background:var(--navy);color:var(--cream);text-align:left;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:10px 10px;}
@@ -28,6 +34,7 @@
   td.meal{color:var(--navy);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
   td.food{line-height:1.35;}
   td.portion{color:var(--muted);font-size:.82rem;white-space:nowrap;}
+  tr.order td{background:#faf7ef;color:var(--muted);font-size:.78rem;line-height:1.45;padding:7px 10px;}
   tr.total td{background:#f3efe4;font-weight:700;color:var(--navy);border-top:2px solid var(--gold);}
   tr.total td.food{color:var(--gold);letter-spacing:.06em;text-transform:uppercase;font-size:.78rem;}
   .note{font-size:.78rem;color:var(--muted);line-height:1.5;padding:0 4px;}
@@ -35,152 +42,330 @@
   .rules li{font-size:.85rem;line-height:1.5;padding:6px 0 6px 20px;position:relative;border-bottom:1px solid var(--line);}
   .rules li:last-child{border-bottom:0;}
   .rules li:before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700;}
+  .globalnote{max-width:680px;margin:0 auto;padding:4px 16px;}
 </style>
 </head>
 <body>
 <header>
   <div class="kicker">Operation Eternal Lean</div>
   <h1>Daily Timetable</h1>
-  <p>~1,675 kcal &nbsp;·&nbsp; ~179 g protein &nbsp;·&nbsp; ~27 g fibre &nbsp;·&nbsp; v4.1 — starts December 2026</p>
+  <p>1,500 kcal/day average · carb cycling from Mon Jan 4, 2027<br>1,800 kcal training (Tue/Thu/Fri) · 1,275 kcal rest (Mon/Wed/Sat/Sun) · ~179 g protein every day · v5.0</p>
 </header>
 
+<div class="daytoggle" role="tablist" aria-label="Day type">
+  <button id="btn-training" data-day="training">Training day<small>Tue / Thu / Fri · 1,800 kcal</small></button>
+  <button id="btn-rest" data-day="rest">Rest day<small>Mon / Wed / Sat / Sun · 1,275 kcal</small></button>
+</div>
+
 <div class="tabs" role="tablist">
-  <button class="tab active" data-panel="main">Main</button>
-  <button class="tab" data-panel="noshake">No-Shake</button>
-  <button class="tab" data-panel="nosnack">No-Snack</button>
-  <button class="tab" data-panel="cereal">Cereal Swaps</button>
-  <button class="tab" data-panel="outing">Outing</button>
-  <button class="tab" data-panel="nigerian">Nigerian</button>
+<button class="tab active" data-panel="main">Main</button>
+<button class="tab" data-panel="noshake">No-Shake</button>
+<button class="tab" data-panel="nosnack">No-Snack</button>
+<button class="tab" data-panel="cereal">Cereal Swaps</button>
+<button class="tab" data-panel="outing">Outing</button>
+<button class="tab" data-panel="nigerian">Nigerian</button>
 </div>
 
 <main>
-  <section class="panel active" id="main">
-    <h2>Main <span>— ~1,675 kcal · ~179 g protein · ~27 g fibre</span></h2>
-    <table>
-      <tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
-      <tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">300 g</td><td class="num">135</td><td class="num">30 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
-      <tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">135 g cooked</td><td class="num">223</td><td class="num">42 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">100 g cooked</td><td class="num">111</td><td class="num">2.5 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Salad cream</td><td class="portion">15 mL</td><td class="num">90</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Snack</td><td class="food">Whey protein</td><td class="portion">35 g / 1 scoop</td><td class="num">140</td><td class="num">24 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Protein milk</td><td class="portion">250 mL</td><td class="num">170</td><td class="num">20 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Chia seeds</td><td class="portion">1 tbsp / 12 g</td><td class="num">58</td><td class="num">2 g</td></tr>
-      <tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">100 g cooked</td><td class="num">206</td><td class="num">22 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">300 g</td><td class="num">150</td><td class="num">7.5 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
-      <tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,675</td><td class="num">~179 g</td></tr>
-    </table>
-    <p class="note">Brown rice at lunch only — move it to dinner any day, same calories. Magnesium 200 mg in the evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</p>
-  </section>
-
-  <section class="panel" id="noshake">
-    <h2>No-Shake Day <span>— ~1,695 kcal · ~177 g protein · ~23 g fibre</span></h2>
-    <table>
-      <tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
-      <tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">300 g</td><td class="num">135</td><td class="num">30 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
-      <tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">160 g cooked</td><td class="num">264</td><td class="num">50 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">100 g cooked</td><td class="num">111</td><td class="num">2.5 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Salad cream</td><td class="portion">15 mL</td><td class="num">90</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Snack</td><td class="food">Greek yogurt</td><td class="portion">175 g</td><td class="num">100</td><td class="num">17 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Mixed nuts</td><td class="portion">1 tbsp / 15 g</td><td class="num">90</td><td class="num">3 g</td></tr>
-      <tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">175 g cooked</td><td class="num">361</td><td class="num">39 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">300 g</td><td class="num">150</td><td class="num">7.5 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
-      <tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,695</td><td class="num">~177 g</td></tr>
-    </table>
-  </section>
-
-  <section class="panel" id="nosnack">
-    <h2>No-Snack Day <span>— ~1,710 kcal · ~186 g protein · ~23 g fibre</span></h2>
-    <table>
-      <tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
-      <tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">300 g</td><td class="num">135</td><td class="num">30 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
-      <tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">250 g cooked</td><td class="num">413</td><td class="num">78 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">150 g cooked</td><td class="num">167</td><td class="num">4 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Salad cream</td><td class="portion">15 mL</td><td class="num">90</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">175 g cooked</td><td class="num">361</td><td class="num">39 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">300 g</td><td class="num">150</td><td class="num">7.5 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
-      <tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,710</td><td class="num">~186 g</td></tr>
-    </table>
-  </section>
-
-  <section class="panel" id="cereal">
-    <h2>Cereal Swaps <span>— TRUELY Cocoa + protein milk</span></h2>
-    <table>
-      <tr><th>Swap</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
-      <tr><td class="meal">Snack swap</td><td class="food">TRUELY Cocoa cereal + protein milk</td><td class="portion">40 g + 250 mL</td><td class="num">340</td><td class="num">38 g</td></tr>
-      <tr><td class="meal">Breakfast swap</td><td class="food">TRUELY Cocoa cereal + protein milk</td><td class="portion">80 g + 250 mL</td><td class="num">510</td><td class="num">56 g</td></tr>
-    </table>
-    <p class="note">Snack swap replaces the whey shake. Breakfast swap replaces the egg breakfast. Weigh the cereal — 40 g is one serving. Keep the psyllium and chia on cereal days — they are lower in fibre.</p>
-  </section>
-
-  <section class="panel" id="outing">
-    <h2>Outing / Date Night / Guest Visit <span>— bank calories, enjoy dinner</span></h2>
-    <table>
-      <tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
-      <tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">300 g</td><td class="num">135</td><td class="num">30 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
-      <tr><td class="meal">Lunch (light)</td><td class="food">Chicken breast</td><td class="portion">135 g cooked</td><td class="num">223</td><td class="num">42 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Salad cream</td><td class="portion">15 mL</td><td class="num">90</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Snack</td><td class="food">Greek yogurt</td><td class="portion">175 g</td><td class="num">100</td><td class="num">17 g</td></tr>
-      <tr><td class="meal">Dinner (outing)</td><td class="food">Grilled protein + vegetables / salad</td><td class="portion">restaurant portion</td><td class="num">~700</td><td class="num">~50 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
-      <tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,640</td><td class="num">~168 g</td></tr>
-    </table>
-    <ul class="rules">
-      <li>Grilled or baked protein — chicken, fish, steak — with vegetables or salad.</li>
-      <li>Easy on bread, rice, pasta and fries: a small portion, not a second helping.</li>
-      <li>Sauces and dressings on the side. Creamy sauces are the hidden calories.</li>
-      <li>One drink maximum (or none). Skip dessert, or share one.</li>
-      <li>Eat slowly, stop at satisfied — not stuffed.</li>
-      <li>Next day: straight back to the main template. No skipping meals to “make up for it”.</li>
-    </ul>
-  </section>
-
-  <section class="panel" id="nigerian">
-    <h2>Nigerian Day <span>— ~1,735 kcal · ~190 g protein · ~31 g fibre</span></h2>
-    <table>
-      <tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
-      <tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">300 g</td><td class="num">135</td><td class="num">30 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
-      <tr><td class="meal">Lunch</td><td class="food">Turkey wings, bone-in, boiled or grilled</td><td class="portion">250 g</td><td class="num">290</td><td class="num">42 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Beans, cooked</td><td class="portion">150 g</td><td class="num">165</td><td class="num">10 g</td></tr>
-      <tr><td class="meal">Snack</td><td class="food">Whey protein</td><td class="portion">35 g / 1 scoop</td><td class="num">140</td><td class="num">24 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Protein milk</td><td class="portion">250 mL</td><td class="num">170</td><td class="num">20 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Chia seeds</td><td class="portion">1 tbsp / 12 g</td><td class="num">58</td><td class="num">2 g</td></tr>
-      <tr><td class="meal">Dinner</td><td class="food">Goat meat, with skin</td><td class="portion">125 g</td><td class="num">250</td><td class="num">25 g</td></tr>
-      <tr><td class="meal"></td><td class="food">Moi moi</td><td class="portion">150 g</td><td class="num">165</td><td class="num">10 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
-      <tr><td class="meal">Daily</td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
-      <tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,735</td><td class="num">~190 g</td></tr>
-    </table>
-    <ul class="rules">
-      <li>Boiled yam 150 g (~180 kcal) replaces the beans at lunch.</li>
-      <li>Boiled plantain 150 g (~195 kcal) replaces the beans at lunch.</li>
-      <li>Fried plantain (dodo): 100 g maximum (~280 kcal) — mostly oil calories.</li>
-      <li>Eba 150 g wrap (~230 kcal) replaces the beans — weigh it, a normal wrap is easily 300 g+.</li>
-      <li>Akara is occasional, not daily: 3 pieces (~100 g, ~280 kcal) replaces the snack shake.</li>
-      <li>Very oily moi moi? Use 100 g instead of 150 g.</li>
-    </ul>
-  </section>
+<section class="panel active" id="main">
+<div class="dayblock" data-day="training">
+<h2>Main <span>— Training day — Tue / Thu / Fri · ~1,809 kcal · ~177 g protein · ~164 g carbs · ~33 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">200 g</td><td class="num">90</td><td class="num">20 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) → protein bread last · stop at 80% full</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">160 g cooked</td><td class="num">264</td><td class="num">49.6 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">200 g cooked</td><td class="num">222</td><td class="num">5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken → brown rice last · stop at 80% full</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Whey protein</td><td class="portion">35 g / 1 scoop</td><td class="num">140</td><td class="num">24 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein milk</td><td class="portion">250 mL</td><td class="num">170</td><td class="num">20 g</td></tr>
+<tr><td class="meal"></td><td class="food">Chia seeds</td><td class="portion">1 tbsp / 12 g</td><td class="num">58</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water first → shake with chia, drink slowly · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">75 g cooked</td><td class="num">154</td><td class="num">16.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">300 g</td><td class="num">150</td><td class="num">7.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">150 g cooked</td><td class="num">166</td><td class="num">3.8 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → mixed vegetables first → salmon → brown rice last · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,809</td><td class="num">~177 g</td></tr>
+</table>
+</div>
+<div class="dayblock" data-day="rest">
+<h2>Main <span>— Rest day — Mon / Wed / Sat / Sun · ~1,268 kcal · ~179 g protein · ~42 g carbs · ~16 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">400 g</td><td class="num">180</td><td class="num">40 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) · stop at 80% full — no bread on rest days</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">200 g cooked</td><td class="num">330</td><td class="num">62 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken · stop at 80% full — no rice on rest days</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Whey protein</td><td class="portion">35 g / 1 scoop</td><td class="num">140</td><td class="num">24 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein milk</td><td class="portion">125 mL</td><td class="num">85</td><td class="num">10 g</td></tr>
+<tr><td class="meal"></td><td class="food">Chia seeds</td><td class="portion">1 tbsp / 12 g</td><td class="num">58</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water first → shake with chia, drink slowly · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">100 g cooked</td><td class="num">206</td><td class="num">22 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">150 g</td><td class="num">75</td><td class="num">3.8 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → mixed vegetables first → salmon · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,268</td><td class="num">~179 g</td></tr>
+</table>
+</div>
+<p class="note">Training days carry the carbs: rice at lunch and dinner, bread at breakfast. Rest days drop bread and rice, protein stays. Salad cream is out on Main — the half portion lives on No-Snack and Outing training days.</p>
+</section>
+<section class="panel" id="noshake">
+<div class="dayblock" data-day="training">
+<h2>No-Shake <span>— Training day — Tue / Thu / Fri · ~1,798 kcal · ~175 g protein · ~165 g carbs · ~30 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">300 g</td><td class="num">135</td><td class="num">30 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) → protein bread last · stop at 80% full</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">200 g cooked</td><td class="num">330</td><td class="num">62 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">250 g cooked</td><td class="num">278</td><td class="num">6.2 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken → brown rice last · stop at 80% full</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Greek yogurt</td><td class="portion">175 g</td><td class="num">100</td><td class="num">17 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed nuts</td><td class="portion">1 tbsp / 15 g</td><td class="num">90</td><td class="num">3 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → Greek yogurt (protein) → mixed nuts last · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">75 g cooked</td><td class="num">154</td><td class="num">16.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">300 g</td><td class="num">150</td><td class="num">7.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">150 g cooked</td><td class="num">166</td><td class="num">3.8 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → mixed vegetables first → salmon → brown rice last · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,798</td><td class="num">~175 g</td></tr>
+</table>
+</div>
+<div class="dayblock" data-day="rest">
+<h2>No-Shake <span>— Rest day — Mon / Wed / Sat / Sun · ~1,248 kcal · ~178 g protein · ~46 g carbs · ~15 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">500 g</td><td class="num">225</td><td class="num">50 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) · stop at 80% full — no bread on rest days</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">200 g cooked</td><td class="num">330</td><td class="num">62 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">300 g</td><td class="num">60</td><td class="num">4 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first, finish it → chicken · stop at 80% full</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Greek yogurt</td><td class="portion">260 g</td><td class="num">150</td><td class="num">25.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed nuts</td><td class="portion">1 tbsp / 15 g</td><td class="num">90</td><td class="num">3 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → Greek yogurt (protein) → mixed nuts last · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">75 g cooked</td><td class="num">154</td><td class="num">16.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">150 g</td><td class="num">75</td><td class="num">3.8 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → mixed vegetables first → salmon · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,248</td><td class="num">~178 g</td></tr>
+</table>
+</div>
+<p class="note">No shake either day — yogurt and nuts carry the snack. Rest-day lunch salad doubles to 300 g for volume.</p>
+</section>
+<section class="panel" id="nosnack">
+<div class="dayblock" data-day="training">
+<h2>No-Snack <span>— Training day — Tue / Thu / Fri · ~1,786 kcal · ~176 g protein · ~157 g carbs · ~29 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">300 g</td><td class="num">135</td><td class="num">30 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) → protein bread last · stop at 80% full</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">250 g cooked</td><td class="num">412</td><td class="num">77.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">250 g cooked</td><td class="num">278</td><td class="num">6.2 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad cream</td><td class="portion">7.5 mL (½ portion)</td><td class="num">45</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken → brown rice last · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">100 g cooked</td><td class="num">206</td><td class="num">22 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">300 g</td><td class="num">150</td><td class="num">7.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">150 g cooked</td><td class="num">166</td><td class="num">3.8 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → mixed vegetables first → salmon → brown rice last · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,786</td><td class="num">~176 g</td></tr>
+</table>
+</div>
+<div class="dayblock" data-day="rest">
+<h2>No-Snack <span>— Rest day — Mon / Wed / Sat / Sun · ~1,256 kcal · ~179 g protein · ~44 g carbs · ~16 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">450 g</td><td class="num">202</td><td class="num">45 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">1 slice</td><td class="num">100</td><td class="num">7 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) → protein bread last · stop at 80% full</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">275 g cooked</td><td class="num">454</td><td class="num">85.2 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken · stop at 80% full — no rice on rest days</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">100 g cooked</td><td class="num">206</td><td class="num">22 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">200 g</td><td class="num">100</td><td class="num">5 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → mixed vegetables first → salmon · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,256</td><td class="num">~179 g</td></tr>
+</table>
+</div>
+<p class="note">Three meals, no snack. Training lunch and dinner are big on purpose — that is where the 1,800 kcal lives.</p>
+</section>
+<section class="panel" id="cereal">
+<div class="dayblock" data-day="training">
+<h2>Cereal Swaps <span>— Training day — Tue / Thu / Fri · ~1,808 kcal · ~180 g protein · ~166 g carbs · ~35 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast swap</td><td class="food">TRUELY Cocoa cereal</td><td class="portion">80 g</td><td class="num">340</td><td class="num">36 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein milk</td><td class="portion">250 mL</td><td class="num">170</td><td class="num">20 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water first → cereal + protein milk (mixed dish) · stop at 80% full. Weigh the cereal — 80 g is two servings.</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">185 g cooked</td><td class="num">305</td><td class="num">57.4 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">250 g cooked</td><td class="num">278</td><td class="num">6.2 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken → brown rice last · stop at 80% full</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Whey protein</td><td class="portion">35 g / 1 scoop, in water</td><td class="num">140</td><td class="num">24 g</td></tr>
+<tr><td class="meal"></td><td class="food">Chia seeds</td><td class="portion">1 tbsp / 12 g</td><td class="num">58</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water first → whey + chia in water, drink slowly · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">100 g cooked</td><td class="num">206</td><td class="num">22 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">300 g</td><td class="num">150</td><td class="num">7.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">100 g cooked</td><td class="num">111</td><td class="num">2.5 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → mixed vegetables first → salmon → brown rice last · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,808</td><td class="num">~180 g</td></tr>
+</table>
+</div>
+<div class="dayblock" data-day="rest">
+<h2>Cereal Swaps <span>— Rest day — Mon / Wed / Sat / Sun · ~1,260 kcal · ~182 g protein · ~50 g carbs · ~14 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">400 g</td><td class="num">180</td><td class="num">40 g</td></tr>
+<tr><td class="meal"></td><td class="food">TRUELY Cocoa cereal</td><td class="portion">20 g</td><td class="num">85</td><td class="num">9 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein milk</td><td class="portion">125 mL</td><td class="num">85</td><td class="num">10 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) → cereal last · stop at 80% full. Rest-day cereal is a token portion only.</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Chicken breast</td><td class="portion">225 g cooked</td><td class="num">371</td><td class="num">69.8 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">225 g</td><td class="num">45</td><td class="num">3 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken · stop at 80% full — no rice on rest days</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Greek yogurt</td><td class="portion">175 g</td><td class="num">100</td><td class="num">17 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → Greek yogurt (protein) · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Atlantic salmon</td><td class="portion">75 g cooked</td><td class="num">154</td><td class="num">16.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Mixed vegetables</td><td class="portion">150 g</td><td class="num">75</td><td class="num">3.8 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → mixed vegetables first → salmon · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,260</td><td class="num">~182 g</td></tr>
+</table>
+</div>
+<p class="note">Training breakfast swap: 80 g TRUELY Cocoa + 250 mL protein milk = 510 kcal · 56 g protein, replacing the egg breakfast. Snack swap (training): 40 g cereal + 250 mL protein milk = 340 kcal · 38 g protein, replacing whey + milk. Rest days: cereal is a 20 g token after the eggs — a full bowl does not fit 39 g carbs. Keep psyllium and chia on cereal days; they are lower in fibre.</p>
+</section>
+<section class="panel" id="outing">
+<div class="dayblock" data-day="training">
+<h2>Outing <span>— Training day — Tue / Thu / Fri · ~1,799 kcal · ~183 g protein · ~147 g carbs · ~20 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">300 g</td><td class="num">135</td><td class="num">30 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) → protein bread last · stop at 80% full</td></tr>
+<tr><td class="meal">Lunch (light)</td><td class="food">Chicken breast</td><td class="portion">160 g cooked</td><td class="num">264</td><td class="num">49.6 g</td></tr>
+<tr><td class="meal"></td><td class="food">Brown rice</td><td class="portion">100 g cooked</td><td class="num">111</td><td class="num">2.5 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad cream</td><td class="portion">7.5 mL (½ portion)</td><td class="num">45</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken → brown rice last · stop at 80% full. Bank calories for dinner.</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Greek yogurt</td><td class="portion">175 g</td><td class="num">100</td><td class="num">17 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → Greek yogurt (protein) · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner (outing)</td><td class="food">Grilled protein + vegetables + carb side</td><td class="portion">restaurant portion</td><td class="num">750</td><td class="num">55 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad / vegetables first → grilled protein → carb side last · stop at 80% full</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,799</td><td class="num">~183 g</td></tr>
+</table>
+</div>
+<div class="dayblock" data-day="rest">
+<h2>Outing <span>— Rest day — Mon / Wed / Sat / Sun · ~1,266 kcal · ~180 g protein · ~38 g carbs · ~12 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">350 g</td><td class="num">158</td><td class="num">35 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) · stop at 80% full — no bread on rest days</td></tr>
+<tr><td class="meal">Lunch (light)</td><td class="food">Chicken breast</td><td class="portion">160 g cooked</td><td class="num">264</td><td class="num">49.6 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → chicken · stop at 80% full. Bank calories for dinner.</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Greek yogurt</td><td class="portion">260 g</td><td class="num">150</td><td class="num">25.5 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → Greek yogurt (protein) · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner (outing)</td><td class="food">Grilled lean protein + vegetables / salad</td><td class="portion">restaurant portion</td><td class="num">500</td><td class="num">55 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad / vegetables first → grilled protein · stop at 80% full — no carb side on rest days</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,266</td><td class="num">~180 g</td></tr>
+</table>
+</div>
+<ul class="rules"><li>Grilled or baked protein — chicken, fish, steak — with vegetables or salad.</li><li>Training day: one carb side (rice, potato, bread), eaten last. Rest day: no carb side.</li><li>Sauces and dressings on the side. Creamy sauces are the hidden calories.</li><li>One drink maximum (or none). Skip dessert, or share one.</li><li>Eat slowly, stop at 80% full — not stuffed.</li><li>Next day: straight back to the template for that day type. No skipping meals to “make up for it”.</li></ul>
+</section>
+<section class="panel" id="nigerian">
+<div class="dayblock" data-day="training">
+<h2>Nigerian <span>— Training day — Tue / Thu / Fri · ~1,796 kcal · ~176 g protein · ~150 g carbs · ~35 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">200 g</td><td class="num">90</td><td class="num">20 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein bread</td><td class="portion">2 slices</td><td class="num">200</td><td class="num">14 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) → protein bread last · stop at 80% full</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Turkey wings, bone-in, boiled or grilled</td><td class="portion">250 g</td><td class="num">290</td><td class="num">42 g</td></tr>
+<tr><td class="meal"></td><td class="food">Beans, cooked</td><td class="portion">225 g</td><td class="num">248</td><td class="num">15.1 g</td></tr>
+<tr><td class="meal"></td><td class="food">Boiled yam</td><td class="portion">150 g</td><td class="num">180</td><td class="num">3 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → turkey (protein) → beans → boiled yam last · stop at 80% full. Mixed plate: water first + the 80% rule.</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Whey protein</td><td class="portion">35 g / 1 scoop</td><td class="num">140</td><td class="num">24 g</td></tr>
+<tr><td class="meal"></td><td class="food">Protein milk</td><td class="portion">250 mL</td><td class="num">170</td><td class="num">20 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water first → shake, drink slowly · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Goat meat, with skin</td><td class="portion">75 g</td><td class="num">150</td><td class="num">15 g</td></tr>
+<tr><td class="meal"></td><td class="food">Moi moi</td><td class="portion">150 g</td><td class="num">165</td><td class="num">10.1 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → goat meat (protein) → moi moi last · stop at 80% full. Mixed dish: water first + the 80% rule.</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,796</td><td class="num">~176 g</td></tr>
+</table>
+</div>
+<div class="dayblock" data-day="rest">
+<h2>Nigerian <span>— Rest day — Mon / Wed / Sat / Sun · ~1,287 kcal · ~177 g protein · ~41 g carbs · ~17 g fibre</span></h2>
+<table>
+<tr><th>Meal</th><th>Food</th><th>Portion</th><th class="num">kcal</th><th class="num">Protein</th></tr>
+<tr><td class="meal">Breakfast</td><td class="food">Whole eggs, fried</td><td class="portion">2 large</td><td class="num">144</td><td class="num">13 g</td></tr>
+<tr><td class="meal"></td><td class="food">Liquid egg whites, cooked</td><td class="portion">450 g</td><td class="num">202</td><td class="num">45 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → eggs &amp; whites (protein) · stop at 80% full — no bread on rest days</td></tr>
+<tr><td class="meal">Lunch</td><td class="food">Turkey wings, bone-in, boiled or grilled</td><td class="portion">250 g</td><td class="num">290</td><td class="num">42 g</td></tr>
+<tr><td class="meal"></td><td class="food">Beans, cooked</td><td class="portion">50 g</td><td class="num">55</td><td class="num">3.4 g</td></tr>
+<tr><td class="meal"></td><td class="food">Salad</td><td class="portion">150 g</td><td class="num">30</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → salad first → turkey → beans last (token portion) · stop at 80% full — no yam on rest days</td></tr>
+<tr><td class="meal">Snack</td><td class="food">Whey protein</td><td class="portion">35 g / 1 scoop, in water</td><td class="num">140</td><td class="num">24 g</td></tr>
+<tr><td class="meal"></td><td class="food">Chia seeds</td><td class="portion">1 tbsp / 12 g</td><td class="num">58</td><td class="num">2 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water first → whey + chia in water, drink slowly · stop at 80% full</td></tr>
+<tr><td class="meal">Dinner</td><td class="food">Goat meat, with skin</td><td class="portion">50 g</td><td class="num">100</td><td class="num">10 g</td></tr>
+<tr><td class="meal"></td><td class="food">Chicken breast</td><td class="portion">100 g cooked</td><td class="num">165</td><td class="num">31 g</td></tr>
+<tr><td class="meal"></td><td class="food">Moi moi</td><td class="portion">75 g</td><td class="num">82</td><td class="num">5 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Order: 500 ml water → goat + chicken (protein) → moi moi last · stop at 80% full. Mixed dish: water first + the 80% rule.</td></tr>
+<tr><td class="meal">Daily</td><td class="food">Creatine monohydrate</td><td class="portion">5 g</td><td class="num">0</td><td class="num">0 g</td></tr>
+<tr><td class="meal"></td><td class="food">Psyllium husk</td><td class="portion">1 tbsp, with water</td><td class="num">20</td><td class="num">0 g</td></tr>
+<tr class="order"><td></td><td class="food" colspan="4">Water first with the psyllium. Magnesium 200 mg evening · zinc 15 mg with lunch · psyllium 2 hours away from zinc.</td></tr>
+<tr class="total"><td></td><td class="food">Day total</td><td></td><td class="num">~1,287</td><td class="num">~177 g</td></tr>
+</table>
+</div>
+<ul class="rules"><li>Training day swaps at lunch: boiled plantain 150 g (~195 kcal) or eba 150 g wrap (~230 kcal, weigh it — a normal wrap is easily 300 g+) replaces the yam.</li><li>Rest day: no yam, plantain or eba — beans and moi moi shrink to token portions, salad and chicken carry the volume.</li><li>Fried plantain (dodo): training days only, 100 g maximum (~280 kcal) — mostly oil calories, replaces the yam.</li><li>Akara is occasional, not daily: 3 pieces (~100 g, ~280 kcal) replaces the snack shake, training days only.</li><li>Very oily moi moi? Use 100 g instead of 150 g on training days.</li></ul>
+</section>
 </main>
+<div class="globalnote">
+  <p class="note"><strong>Eating order, every meal:</strong> 500 ml water first → veggies first, finish them → protein second → carbs last, stop at 80% full. Mixed dishes (cereal, moi moi, restaurant plates): water first + the 80% rule. Until Jan 3, 2027: 1,650 kcal flat — this timetable starts Mon Jan 4. Gym resumes Tue Jan 5 with Chioma; Monday is walk day. Weekly total 10,500 kcal. Checks every 4 weeks; DEXA at 15%.</p>
+</div>
 <script>
 (function(){
   "use strict";
@@ -193,6 +378,17 @@
       document.getElementById(tab.getAttribute("data-panel")).classList.add("active");
     });
   });
+  function setDay(day){
+    document.querySelectorAll(".dayblock").forEach(function(b){
+      b.style.display = (b.getAttribute("data-day") === day) ? "" : "none";
+    });
+    document.getElementById("btn-training").classList.toggle("active", day === "training");
+    document.getElementById("btn-rest").classList.toggle("active", day === "rest");
+  }
+  document.getElementById("btn-training").addEventListener("click", function(){ setDay("training"); });
+  document.getElementById("btn-rest").addEventListener("click", function(){ setDay("rest"); });
+  var dow = new Date().getDay(); // 0 Sun ... 6 Sat; training Tue/Thu/Fri
+  setDay((dow === 2 || dow === 4 || dow === 5) ? "training" : "rest");
 })();
 </script>
 </body>
