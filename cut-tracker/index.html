@@ -44,6 +44,26 @@
   .entry button{background:none; color:#a33; padding:6px 8px; font-weight:400;}
   .hint{font-size:.78rem; color:var(--muted); line-height:1.45;}
   .settings{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .target-kcal{font-size:2rem; font-weight:700; color:var(--navy); line-height:1.1;}
+  .target-kcal small{font-size:.85rem; font-weight:600; color:var(--muted);}
+  .day-tag{display:inline-block; background:var(--navy); color:var(--cream); border-radius:999px;
+           padding:3px 10px; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; vertical-align:middle; margin-left:8px;}
+  .day-tag.rest{background:#fff; color:var(--navy); border:1px solid var(--navy);}
+  .macros{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:10px;}
+  .week{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:12px;}
+  .week .d{border:1px solid var(--line); border-radius:8px; padding:6px 2px; text-align:center; font-size:.68rem; color:var(--muted);}
+  .week .d b{display:block; font-size:.78rem; color:var(--navy);}
+  .week .d.today{border-color:var(--gold); background:#fbf6e3;}
+  .meal{margin-bottom:12px;}
+  .meal:last-of-type{margin-bottom:4px;}
+  .meal h3{margin:0 0 6px; font-size:.85rem; color:var(--navy);}
+  .checks{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+  .check{display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:8px;
+         padding:9px 10px; font-size:.82rem; cursor:pointer; background:#fbfaf7; text-align:left; color:var(--ink); font-weight:400;}
+  .check .box{flex:0 0 auto; width:18px; height:18px; border:1.5px solid var(--navy); border-radius:5px;
+              display:flex; align-items:center; justify-content:center; font-size:.8rem; color:var(--cream);}
+  .check.done{background:var(--navy); color:var(--cream);}
+  .check.done .box{background:var(--gold); border-color:var(--gold); color:var(--navy); font-weight:700;}
 </style>
 </head>
 <body>
@@ -64,8 +84,27 @@
     <div class="progress-wrap">
       <div class="progress-labels"><span>Start (tape est.)</span><span>Target 12%</span></div>
       <div class="progress"><div id="progressBar"></div></div>
-      <p class="hint" style="margin-top:6px;">Stage 1 milestone: 15% body fat (~99 kg) — about 8 kg of fat to lose, ~16 weeks at 0.5 kg/week. Then Stage 2: 12% (~95.6 kg). Plan unchanged: 1,650 kcal template, same 4-week checks.</p>
+      <p class="hint" style="margin-top:6px;">Stage 1 milestone: 15% body fat (~99 kg) — about 8 kg of fat to lose, ~16 weeks at 0.5 kg/week. Then Stage 2: 12% (~95.6 kg). Plan: 1,650 kcal flat until Jan 3, 2027, then 1,500 kcal average with carb cycling from Mon Jan 4 (1,800 training / 1,275 rest). Same 4-week checks.</p>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>Today's target</h2>
+    <div><span class="target-kcal" id="tKcal">–</span><span class="day-tag" id="tTag"></span></div>
+    <p class="hint" id="tNote" style="margin:6px 0 0;"></p>
+    <div class="macros">
+      <div class="stat"><div class="label">Protein</div><div class="value" id="tProtein">–</div></div>
+      <div class="stat"><div class="label">Fat</div><div class="value" id="tFat">–</div></div>
+      <div class="stat"><div class="label">Carbs</div><div class="value" id="tCarbs">–</div></div>
+    </div>
+    <div class="week" id="weekStrip"></div>
+    <p class="hint" style="margin-top:8px;">Training Tue/Thu/Fri with Chioma · Mon walk · gym resumes Tue Jan 5, 2027. From Jan 4: 1,800 kcal training days, 1,275 kcal rest days — 10,500 kcal/week (1,500/day average).</p>
+  </div>
+
+  <div class="card">
+    <h2>Eating order — today <span class="hint" id="checkCount"></span></h2>
+    <div id="checklist"></div>
+    <p class="hint">Every meal, same order: 500ml water first → veggies first → protein second → carbs last, stop at 80% full. Mixed dishes: water first + the 80% rule.</p>
   </div>
 
   <div class="card">
@@ -113,7 +152,7 @@
 (function(){
   "use strict";
   var LS_KEY = "cut_tracker_v1";
-  var store = {entries: [], heightCm: 179.1, targetBf: 12};
+  var store = {entries: [], heightCm: 179.1, targetBf: 12, daily: {}};
 
   function load(){
     try{
@@ -121,6 +160,7 @@
       if(raw){ var s = JSON.parse(raw); if(s && typeof s === "object"){ store = Object.assign(store, s); } }
     }catch(e){}
     if(!Array.isArray(store.entries)) store.entries = [];
+    if(!store.daily || typeof store.daily !== "object" || Array.isArray(store.daily)) store.daily = {};
   }
   function save(){
     try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
@@ -147,7 +187,111 @@
   }
   function avg(arr){ if(!arr.length) return null; return arr.reduce(function(s,x){return s+x;},0)/arr.length; }
 
+  // Plan (Dammy, Dec 27, 2026): 1,650 kcal flat until Jan 3, 2027; from Mon Jan 4, 2027
+  // carb cycling at 1,500 kcal/day average — training (Tue/Thu/Fri) 1,800, rest 1,275.
+  // Protein ~179g and fat ~45g every day; carbs take the swing so macros sum to the target.
+  var CYCLE_START = "2027-01-04";
+  function dateStrOf(d){
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function planFor(dateStr){
+    var p = dateStr.split("-");
+    var dow = new Date(+p[0], +p[1]-1, +p[2]).getDay(); // 0 Sun … 6 Sat
+    var training = (dow === 2 || dow === 4 || dow === 5); // Tue/Thu/Fri
+    if(dateStr < CYCLE_START){
+      return {kcal:1650, protein:179, fat:45, carbs:132, type:"flat",
+              label:"1,650 flat",
+              note:"Holiday stretch — 1,650 kcal flat. Carb cycling starts Mon Jan 4, 2027."};
+    }
+    if(training){
+      return {kcal:1800, protein:179, fat:45, carbs:170, type:"training",
+              label:"Training day",
+              note:"Training day — eat up, carbs carry the extra. Gym with Chioma."};
+    }
+    return {kcal:1275, protein:179, fat:45, carbs:39, type:"rest",
+            label:(dow === 1 ? "Rest · walk" : "Rest day"),
+            note:(dow === 1 ? "Monday walk, rest-day calories — protein and fat, carbs stay low."
+                            : "Rest day — fat loss happens here. Protein stays, carbs stay low.")};
+  }
+  function renderPlan(){
+    var today = todayStr();
+    var plan = planFor(today);
+    setText("tKcal", plan.kcal.toLocaleString("en-CA")+" kcal");
+    var tag = document.getElementById("tTag");
+    tag.textContent = plan.label;
+    tag.className = "day-tag" + (plan.type === "training" ? "" : " rest");
+    setText("tNote", plan.note);
+    setText("tProtein", plan.protein+"g");
+    setText("tFat", plan.fat+"g");
+    setText("tCarbs", plan.carbs+"g");
+    // Week strip, Monday first
+    var now = new Date();
+    var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay()+6) % 7));
+    var names = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    var strip = document.getElementById("weekStrip");
+    strip.innerHTML = "";
+    for(var i=0;i<7;i++){
+      var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()+i);
+      var ds = dateStrOf(d);
+      var dp = planFor(ds);
+      var cell = document.createElement("div");
+      cell.className = "d" + (ds === today ? " today" : "");
+      cell.innerHTML = names[i]+"<b>"+dp.kcal.toLocaleString("en-CA")+"</b>"+
+        (dp.type === "training" ? "train" : (dp.type === "rest" ? "rest" : "flat"));
+      strip.appendChild(cell);
+    }
+  }
+
+  // Eating order checklist, per meal, persisted by date in store.daily
+  var MEALS = [["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"]];
+  var STEPS = ["500ml water first","Veggies first","Protein second","Carbs last · stop 80%"];
+  function dayChecks(dateStr){
+    var day = store.daily[dateStr];
+    if(!day || typeof day !== "object") day = {};
+    MEALS.forEach(function(m){
+      if(!Array.isArray(day[m[0]]) || day[m[0]].length !== STEPS.length){
+        day[m[0]] = STEPS.map(function(_,i){ return !!(day[m[0]] && day[m[0]][i]); });
+      }
+    });
+    store.daily[dateStr] = day;
+    return day;
+  }
+  function renderChecklist(){
+    var today = todayStr();
+    var day = dayChecks(today);
+    var wrap = document.getElementById("checklist");
+    wrap.innerHTML = "";
+    var done = 0, total = MEALS.length * STEPS.length;
+    MEALS.forEach(function(m){
+      var mealDiv = document.createElement("div");
+      mealDiv.className = "meal";
+      var h = document.createElement("h3");
+      h.textContent = m[1];
+      mealDiv.appendChild(h);
+      var grid = document.createElement("div");
+      grid.className = "checks";
+      STEPS.forEach(function(step, i){
+        if(day[m[0]][i]) done++;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "check" + (day[m[0]][i] ? " done" : "");
+        btn.innerHTML = '<span class="box">'+(day[m[0]][i] ? "✓" : "")+'</span><span>'+step+'</span>';
+        btn.onclick = (function(mealKey, idx){ return function(){
+          var d = dayChecks(todayStr());
+          d[mealKey][idx] = !d[mealKey][idx];
+          save(); renderChecklist();
+        };})(m[0], i);
+        grid.appendChild(btn);
+      });
+      mealDiv.appendChild(grid);
+      wrap.appendChild(mealDiv);
+    });
+    setText("checkCount", "· "+done+"/"+total);
+  }
+
   function render(){
+    renderPlan();
+    renderChecklist();
     var es = sorted();
     document.getElementById("fDate").value = todayStr();
     document.getElementById("sHeight").value = store.heightCm;
@@ -313,6 +457,7 @@
         var s = JSON.parse(r.result);
         if(s && Array.isArray(s.entries)){
           store = Object.assign(store, s);
+          if(!store.daily || typeof store.daily !== "object" || Array.isArray(store.daily)) store.daily = {};
           save(); render();
           alert("Imported "+s.entries.length+" entries.");
         } else { alert("That file doesn't look like tracker data."); }
