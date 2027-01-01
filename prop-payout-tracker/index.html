@@ -569,6 +569,7 @@
 
       var FIRMS = [
         { key: "apex",     name: "Apex Trader Funding", program: "Legacy 50K Tradovate" },
+        { key: "apex_150", name: "Apex Trader Funding", program: "150K Tradovate" },
         { key: "lucid",    name: "Lucid Trading",       program: "LucidPro 50K · EOD Drawdown" },
         { key: "tradeify", name: "Tradeify",            program: "Select Flex Funded 50K · Tradovate" },
         { key: "ftmo_growth", name: "FTMO Futures",     program: "Growth 50K · EOD Trailing" },
@@ -584,6 +585,14 @@
           floorAfterSafety: 50100, minPayout: 500, maxPayoutEarly: 2000, maxPayoutThroughPayout: 5,
           splitFullThreshold: 25000, splitFullPct: 100, splitAfterPct: 90,
           evalTarget: 53000, evalDrawdown: 2500, evalFloorLock: 50100, evalMinDays: 0
+        },
+        apex_150: {
+          startBalance: 150000, minTradingDays: 8, minProfitDays: 5, profitDayMin: 50,
+          consistencyPct: 30, consistencyAppliesThroughPayout: 99,
+          safetyNetBalance: 155100, safetyNetThroughPayout: 3, safetyNetDip: 500,
+          floorAfterSafety: 150100, minPayout: 500, maxPayoutEarly: 2000, maxPayoutThroughPayout: 5,
+          splitFullThreshold: 25000, splitFullPct: 100, splitAfterPct: 90,
+          evalTarget: 159000, evalDrawdown: 5000, evalFloorLock: 150100, evalMinDays: 0
         },
         lucid: {
           startBalance: 50000, profitGoal: 500, consistencyPct: 40,
@@ -644,9 +653,10 @@
       };
 
       function acct(id, firm, stage, balance, peak, extra) {
+        var startBal = (DEFAULT_RULES[firm] || DEFAULT_RULES.apex).startBalance;
         var a = { id: id, firm: firm, stage: stage, balance: balance, peak: peak,
-          payouts: [], days: [], daysTraded: 0, cycleStart: 50000, seedBiggest: 0, winBase: 0,
-          eodPeak: Math.max(50000, balance), failed: false, failReason: "", failDate: "" };
+          payouts: [], days: [], daysTraded: 0, cycleStart: startBal, seedBiggest: 0, winBase: 0,
+          eodPeak: Math.max(startBal, balance), failed: false, failReason: "", failDate: "" };
         if (extra) for (var k in extra) a[k] = extra[k];
         return a;
       }
@@ -707,6 +717,18 @@
 
       var state = loadState();
       function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) {} }
+      /* One-time seed (Jan 1, 2027): PA 32, Apex 150K Tradovate, active Dec 31, 2026.
+         Guarded by a persisted flag so reloads/imports never duplicate it and
+         removing the account sticks. Existing accounts/state are preserved. */
+      if (!state.seededPA32) {
+        if (!state.accounts.some(function (a) { return a.id === "PA-APEX-308175-32"; })) {
+          state.accounts.push(acct("PA-APEX-308175-32", "apex_150", "funded", 150000, 150000, {
+            needsConfirm: true,
+            purchaseNote: "Active Dec 31, 2026 · 150K Tradovate · $99.27 total in ($20.27 eval + $79 activation)"
+          }));
+        }
+        state.seededPA32 = true;
+      }
       save();
 
       /* ---------------- helpers ---------------- */
@@ -1019,7 +1041,7 @@
       /* ---------------- rules summaries ---------------- */
       function rulesSummary(firmKey) {
         var R = state.rulesByFirm[firmKey];
-        if (firmKey === "apex") return [
+        if (firmKey === "apex" || firmKey === "apex_150") return [
           ["Cycle", "<b>" + R.minTradingDays + " trading days</b> between requests, at least <b>" + R.minProfitDays + " days at " + money(R.profitDayMin, 0) + "+</b> profit"],
           ["Consistency", "<b>" + R.consistencyPct + "%</b> — best day ≤ " + R.consistencyPct + "% of cycle profit"],
           ["Safety net", "Balance must exceed <b>" + money(R.safetyNetBalance) + "</b> for payouts 1–" + R.safetyNetThroughPayout + "; dip max " + money(R.safetyNetDip, 0) + "; floor " + money(R.floorAfterSafety) + " after"],
@@ -1074,7 +1096,7 @@
         var activePaid = 0, activeKeep = 0;
         state.accounts.forEach(function(a){
           var R = rules(a);
-          if (a.firm === "apex") {
+          if (a.firm === "apex" || a.firm === "apex_150") {
             var cum = 0;
             (a.payouts||[]).forEach(function(p){
               var before = cum; cum += p.amount;
@@ -1637,7 +1659,7 @@
         var s = fundedStats(a);
         var R = rules(a);
         var youKeep = function (amt) {
-          if (a.firm !== "apex") return Math.round(amt * s.splitNow) / 100;
+          if (a.firm !== "apex" && a.firm !== "apex_150") return Math.round(amt * s.splitNow) / 100;
           var before = s.paid;
           var fullPart = Math.max(0, Math.min(amt, R.splitFullThreshold - before));
           var afterPart = amt - fullPart;
