@@ -729,6 +729,15 @@
         }
         state.seededPA32 = true;
       }
+      /* One-time migration (Jan 1, 2027): Dammy removed the old funded
+         account — he holds only the 150K PA 32. Runs once, after the seed
+         above, so the final state is PA 32 only whether or not the seed
+         had already run. Guarded by a persisted flag so accounts added
+         later are never deleted by it. */
+      if (!state.removedOldFundedJan1) {
+        state.accounts = state.accounts.filter(function (a) { return a.id === "PA-APEX-308175-32"; });
+        state.removedOldFundedJan1 = true;
+      }
       save();
 
       /* ---------------- helpers ---------------- */
